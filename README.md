@@ -46,7 +46,7 @@ cd perch_flutter && flutter test
 
 ## Contributing
 
-Perch is a personal project shared publicly under the GPLv3. External pull requests are not being accepted right now, though bug reports and forks are welcome.
+Perch is a personal project shared publicly under the GPLv3. External pull requests are not being accepted right now, though bug reports and forks are welcome. See [ROADMAP.md](ROADMAP.md) for what's planned next.
 
 ## License
 
