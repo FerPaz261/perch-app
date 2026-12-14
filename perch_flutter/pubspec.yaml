@@ -1,0 +1,48 @@
+name: perch_flutter
+description: Local-first personal finance app with optional cloud sync.
+publish_to: 'none'
+version: 1.0.1+2
+
+environment:
+  sdk: '^3.13.0'
+  flutter: '^3.47.0'
+
+resolution: workspace
+
+dependencies:
+  cupertino_icons: ^1.0.5
+  equatable: ^2.0.7
+  file_selector: ^1.0.3
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.0
+  flutter_launcher_icons: ^0.14.4
+  google_fonts: ^8.1.0
+  intl: ^0.20.2
+  material_ui: ^1.12.0
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  perch_client:
+    path: ../perch_client
+  perch_logic:
+    path: ../perch_logic
+  serverpod_auth_core_flutter: 4.1.2
+  serverpod_auth_idp_client: 4.1.2
+  serverpod_database: 4.1.2
+  serverpod_flutter: 4.1.2
+  share_plus: ^13.2.1
+  shared_preferences: ^2.3.2
+  skeletonizer: ^3.0.0
+
+dev_dependencies:
+  flutter_lints: '>=3.0.0 <7.0.0'
+  flutter_test:
+    sdk: flutter
+
+dependency_overrides:
+  flutter_secure_storage: ^10.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/config.json

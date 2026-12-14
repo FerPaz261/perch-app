@@ -1,0 +1,16 @@
+# Dart & pub
+.dart_tool/
+.packages
+pubspec_overrides.yaml
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+
+# Archives
+*.tar.gz

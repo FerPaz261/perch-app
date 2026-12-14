@@ -1,0 +1,10 @@
+name: perch
+publish_to: none
+
+environment:
+  sdk: '^3.12.2'
+
+workspace:
+  - perch_client
+  - perch_logic
+  - perch_flutter
