@@ -52,6 +52,6 @@ Perch is a personal project shared publicly for personal and non-commercial use.
 
 Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free to use, modify, and share for personal and non-commercial purposes; commercial use is not permitted.
 
-`Required Notice: Copyright 2026 Fernando Paz (https://www.cfpr.dev)`
+`Required Notice: Copyright 2026 Cristhian Paz (https://www.cfpr.dev)`
 
-Made by [Fernando Paz](https://www.cfpr.dev).
+Made by [Cristhian Paz](https://www.cfpr.dev).

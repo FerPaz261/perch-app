@@ -114,39 +114,43 @@ class _DayHeaderDelegate extends SliverPersistentHeaderDelegate {
     final margin = PerchSpace.marginOf(context);
     final pinned = overlapsContent || shrinkOffset > 0;
     // `surface` matches the page background so the pinned header obscures
-    // scrolling rows cleanly without reading as a shaded band.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border(
-          bottom: pinned ? ink.hairlineSide : BorderSide.none,
+    // scrolling rows cleanly without reading as a shaded band. SizedBox
+    // pins the child height to `extent` so paintExtent matches layoutExtent.
+    return SizedBox(
+      height: extent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          border: Border(
+            bottom: pinned ? ink.hairlineSide : BorderSide.none,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(margin, PerchSpace.md, margin, 0),
-        child: Semantics(
-          header: true,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  Dates.dayHeader(group.day),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.labelLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(margin, PerchSpace.md, margin, 0),
+          child: Semantics(
+            header: true,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    Dates.dayHeader(group.day),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-              if (group.netBaseMinor != 0)
-                MoneyText(
-                  group.netBaseMinor,
-                  baseCurrency,
-                  signed: true,
-                  muted: true,
-                  style: text.labelLarge,
-                ),
-            ],
+                if (group.netBaseMinor != 0)
+                  MoneyText(
+                    group.netBaseMinor,
+                    baseCurrency,
+                    signed: true,
+                    muted: true,
+                    style: text.labelLarge,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -2,6 +2,11 @@
 
 What's planned next for Perch, grouped roughly by priority rather than fixed dates.
 
+## Up Next
+
+- [ ] **Bilingual support (English & Spanish)** — Full `en` and `es` localization with an in-app language switch (System / English / Español), locale-aware dates and spoken screen-reader amounts, localized validation errors, and language-matched starter categories on onboarding.
+- [ ] **More currencies** — Expand beyond `USD` and `HNL` to support any ISO 4217 currency with custom exchange rates, making Perch ready for international users out of the box.
+
 ## Stability & Polish
 
 - [ ] **Sync hardening** — Clock-skew-safe conflict handling, automatic retry when connectivity returns, full-history account adoption, and automated sync/SQLite test coverage.
@@ -21,8 +26,6 @@ What's planned next for Perch, grouped roughly by priority rather than fixed dat
 
 - [ ] **CSV export** — Export monthly or filtered transactions to `.csv` alongside full JSON backups.
 - [ ] **Bank statement CSV import** — Import transactions from bank CSV exports with duplicate detection.
-- [ ] **Spanish localization (`es`)** — Full Spanish UI and localized validation messages alongside English.
-- [ ] **More currencies** — Expand beyond `HNL` and `USD` to support additional ISO 4217 currencies.
 
 ## Insights, Security & Features
 
@@ -30,6 +33,7 @@ What's planned next for Perch, grouped roughly by priority rather than fixed dat
 - [ ] **Local bill reminders** — On-device notifications when manual recurring bills or subscriptions are due.
 - [ ] **Expanded charts & reports** — Net worth over time, per-account balance history charts, custom date ranges, and per-account filtering in Stats.
 - [ ] **Split transactions** — Split a single transaction across multiple categories.
+- [ ] **Recurring deductions & custom fields** — Attach itemized recurring deductions or adjustments to entries like salary (e.g. income tax, social security / IHSS, RAP, or pension withholdings, including periodic deductions that apply every N cycles), plus one-time deductions added at confirmation time when accepting a due payment.
 - [ ] **Credit card tracking** — Credit limits, statement cycles, due dates, and clearer card-payment tracking.
 - [ ] **Account-linked savings plans & budget rollovers** — Optionally tie savings plans to accounts/transfers and allow unused monthly budgets to roll over.
 - [ ] **Quick-add widgets & custom illustrations** — Home-screen quick-add shortcuts and custom line-art illustrations for empty states.
