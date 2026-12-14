@@ -17,7 +17,7 @@ Perch helps you keep track of multiple accounts, daily spending, monthly budgets
 
 ## Free app, optional sync
 
-Perch is free, open source, and works completely offline without an account. Optional cloud backup and multi-device sync are offered as a paid service; the sync server is kept in a separate private repository.
+Perch is free for personal use, source-available, and works completely offline without an account. Optional cloud backup and multi-device sync are offered as a paid service; the sync server is kept in a separate private repository.
 
 ## Project structure
 
@@ -46,10 +46,12 @@ cd perch_flutter && flutter test
 
 ## Contributing
 
-Perch is a personal project shared publicly under the GPLv3. External pull requests are not being accepted right now, though bug reports and forks are welcome. See [ROADMAP.md](ROADMAP.md) for what's planned next.
+Perch is a personal project shared publicly for personal and non-commercial use. External pull requests are not being accepted right now, though bug reports and personal forks are welcome. See [ROADMAP.md](ROADMAP.md) for what's planned next.
 
 ## License
 
-Licensed under the [GNU General Public License v3.0](LICENSE).
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free to use, modify, and share for personal and non-commercial purposes; commercial use is not permitted.
+
+`Required Notice: Copyright 2026 Fernando Paz (https://www.cfpr.dev)`
 
 Made by [Fernando Paz](https://www.cfpr.dev).
