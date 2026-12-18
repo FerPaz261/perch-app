@@ -10,6 +10,7 @@ export 'src/cashflow.dart';
 export 'src/category_rules.dart';
 export 'src/category_seeds.dart';
 export 'src/currency.dart';
+export 'src/error_codes.dart';
 export 'src/month_totals.dart';
 export 'src/recurrence.dart';
 export 'src/tx_entry.dart';

@@ -7,8 +7,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
@@ -79,6 +79,7 @@ class _PlanDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<PlanDetailCubit>();
     final state = cubit.state;
     final loaded = state is PlanDetailLoaded ? state : null;
@@ -97,22 +98,19 @@ class _PlanDetailView extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: AppStrings.edit,
+            tooltip: l10n.edit,
             onPressed: () => _edit(context, plan.project),
           ),
         ],
       ),
       body: switch (state) {
-        PlanDetailError(:final message) => Center(
+        PlanDetailError(:final failure) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(message, textAlign: TextAlign.center),
+              Text(failure.localize(l10n), textAlign: TextAlign.center),
               const SizedBox(height: PerchSpace.lg),
-              OutlinedButton(
-                onPressed: cubit.load,
-                child: const Text(AppStrings.retry),
-              ),
+              OutlinedButton(onPressed: cubit.load, child: Text(l10n.retry)),
             ],
           ),
         ),
@@ -127,6 +125,7 @@ class _PlanDetailView extends StatelessWidget {
     ProjectWithProgress plan,
     String baseCurrency,
   ) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final reached = plan.savedMinor >= plan.project.targetAmountMinor;
@@ -165,7 +164,7 @@ class _PlanDetailView extends StatelessWidget {
                           ),
                           const SizedBox(height: PerchSpace.xs),
                           Text(
-                            AppStrings.ofTotal(
+                            l10n.ofTotal(
                               formatMoneyIn(
                                 context,
                                 plan.project.targetAmountMinor,
@@ -212,22 +211,22 @@ class _PlanDetailView extends StatelessWidget {
                   child: PrimaryButton(
                     onPressed: () => _addMoney(context, baseCurrency),
                     icon: const Icon(Icons.add),
-                    child: const Text(AppStrings.addContribution),
+                    child: Text(l10n.addContribution),
                   ),
                 ),
               ),
-              const SectionHeader(AppStrings.contributionsHeader),
+              SectionHeader(l10n.contributionsHeader),
               if (loaded == null)
                 const SkeletonRows(count: 3)
               else if (loaded.contributions.isEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: margin),
-                  child: Text(AppStrings.noContributions, style: muted),
+                  child: Text(l10n.noContributions, style: muted),
                 )
               else
                 for (final contribution in loaded.contributions)
                   LedgerRow(
-                    title: Dates.shortDate(contribution.date),
+                    title: Dates.shortDate(context, contribution.date),
                     meta: contribution.note,
                     trailing: MoneyText(
                       contribution.amountMinor,
@@ -281,18 +280,19 @@ class _PlanDetailView extends StatelessWidget {
     BuildContext context,
     ProjectContribution contribution,
   ) async {
+    final l10n = context.l10n;
     final cubit = context.read<PlanDetailCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.deleteContributionTitle),
-        content: const Text(AppStrings.deleteContributionMessage),
+        title: Text(l10n.deleteContributionTitle),
+        content: Text(l10n.deleteContributionMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -300,15 +300,17 @@ class _PlanDetailView extends StatelessWidget {
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(AppStrings.deleteContributionAction),
+            child: Text(l10n.deleteContributionAction),
           ),
         ],
       ),
     );
     if (confirmed != true) return;
-    final error = await cubit.deleteContribution(contribution.id!);
+    final failure = await cubit.deleteContribution(contribution.id!);
     messenger.showSnackBar(
-      SnackBar(content: Text(error ?? AppStrings.contributionDeleted)),
+      SnackBar(
+        content: Text(failure?.localize(l10n) ?? l10n.contributionDeleted),
+      ),
     );
   }
 }
@@ -348,6 +350,7 @@ class _ContributionSheetState extends State<_ContributionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -364,7 +367,7 @@ class _ContributionSheetState extends State<_ContributionSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AppStrings.addContribution, style: text.titleLarge),
+              Text(l10n.addContribution, style: text.titleLarge),
               const SizedBox(height: PerchSpace.xl),
               TextField(
                 controller: _amount,
@@ -373,7 +376,7 @@ class _ContributionSheetState extends State<_ContributionSheet> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: AppStrings.amountLabel,
+                  labelText: l10n.amountLabel,
                   prefixText: '${Money.symbol(widget.baseCurrency)} ',
                   error: FieldError.of(_error),
                 ),
@@ -384,16 +387,16 @@ class _ContributionSheetState extends State<_ContributionSheet> {
               TextField(
                 controller: _note,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.noteLabel,
-                  hintText: AppStrings.noteHint,
+                decoration: InputDecoration(
+                  labelText: l10n.noteLabel,
+                  hintText: l10n.noteHint,
                 ),
               ),
               const SizedBox(height: PerchSpace.xl),
               PrimaryButton(
                 expand: true,
                 onPressed: _submitting ? null : _save,
-                child: const Text(AppStrings.addContribution),
+                child: Text(l10n.addContribution),
               ),
             ],
           ),
@@ -403,6 +406,7 @@ class _ContributionSheetState extends State<_ContributionSheet> {
   }
 
   Widget _dateChips(BuildContext context) {
+    final l10n = context.l10n;
     final now = DateTime.now();
     final today = DateTime.utc(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
@@ -412,18 +416,20 @@ class _ContributionSheetState extends State<_ContributionSheet> {
       runSpacing: PerchSpace.sm,
       children: [
         ChoiceChip(
-          label: const Text(AppStrings.today),
+          label: Text(l10n.today),
           selected: _date == today,
           onSelected: (_) => setState(() => _date = today),
         ),
         ChoiceChip(
-          label: const Text(AppStrings.yesterday),
+          label: Text(l10n.yesterday),
           selected: _date == yesterday,
           onSelected: (_) => setState(() => _date = yesterday),
         ),
         PerchChoiceChip(
           icon: Icons.calendar_today_outlined,
-          label: Text(isCustom ? Dates.shortDate(_date) : AppStrings.pickDate),
+          label: Text(
+            isCustom ? Dates.shortDate(context, _date) : l10n.pickDate,
+          ),
           selected: isCustom,
           onSelected: (_) => _pickDate(context),
         ),
@@ -446,9 +452,10 @@ class _ContributionSheetState extends State<_ContributionSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final amount = Money.parse(_amount.text);
     if (amount == null || amount <= 0) {
-      setState(() => _error = AppStrings.amountInvalid);
+      setState(() => _error = l10n.amountInvalid);
       return;
     }
     setState(() {
@@ -456,19 +463,19 @@ class _ContributionSheetState extends State<_ContributionSheet> {
       _submitting = true;
     });
     final note = _note.text.trim();
-    final error = await widget.cubit.addContribution(
+    final failure = await widget.cubit.addContribution(
       amountMinor: amount,
       date: _date,
       note: note.isEmpty ? null : note,
     );
     if (!mounted) return;
-    if (error != null) {
+    if (failure != null) {
       setState(() {
-        _error = error;
+        _error = failure.localize(l10n);
         _submitting = false;
       });
       return;
     }
-    Navigator.of(context).pop(AppStrings.contributionSaved);
+    Navigator.of(context).pop(l10n.contributionSaved);
   }
 }

@@ -7,7 +7,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../strings/app_strings.dart';
+import 'package:perch_logic/perch_logic.dart' as logic;
+
 import 'local_store.dart';
 
 class ImportResult {
@@ -272,24 +273,29 @@ class DataTransferService {
     return ImportResult(imported: imported, skipped: skipped);
   }
 
+  static PerchException _invalidFile() => PerchException(
+    message: "That file doesn't look like a Perch export.",
+    code: logic.PerchErrorCode.importInvalidFile.name,
+  );
+
   SyncBatch _decode(String raw) {
     final Object? decoded;
     try {
       decoded = jsonDecode(raw);
     } catch (_) {
-      throw PerchException(message: AppStrings.importInvalidFile);
+      throw _invalidFile();
     }
     if (decoded is! Map<String, dynamic> ||
         decoded['app'] != 'perch' ||
         decoded['format'] is! int ||
         (decoded['format'] as int) > formatVersion ||
         decoded['data'] is! Map<String, dynamic>) {
-      throw PerchException(message: AppStrings.importInvalidFile);
+      throw _invalidFile();
     }
     try {
       return SyncBatch.fromJson(decoded['data'] as Map<String, dynamic>);
     } catch (_) {
-      throw PerchException(message: AppStrings.importInvalidFile);
+      throw _invalidFile();
     }
   }
 }

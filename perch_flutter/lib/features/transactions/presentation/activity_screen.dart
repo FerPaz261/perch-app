@@ -10,8 +10,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_drawer.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -51,6 +51,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<ActivityCubit>();
     final state = cubit.state;
     final now = DateTime.now();
@@ -71,27 +72,25 @@ class _ActivityScreenState extends State<ActivityScreen> {
           if (!onCurrentMonth)
             IconButton(
               icon: const Icon(Icons.today_outlined),
-              tooltip: AppStrings.backToThisMonth,
+              tooltip: l10n.backToThisMonth,
               onPressed: cubit.goToCurrentMonth,
             ),
           IconButton(
             icon: Icon(_searchOpen ? Icons.search_off : Icons.search),
-            tooltip: _searchOpen
-                ? AppStrings.clearSearch
-                : AppStrings.searchNotes,
+            tooltip: _searchOpen ? l10n.clearSearch : l10n.searchNotes,
             onPressed: _toggleSearch,
           ),
         ],
       ),
       body: switch (state) {
         ActivityLoading() => const PageSkeleton(summary: true, rows: 8),
-        ActivityError(:final message) => EmptyState(
+        ActivityError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
         final ActivityLoaded loaded => _loadedBody(context, loaded),
@@ -153,6 +152,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Widget _searchField(BuildContext context) {
+    final l10n = context.l10n;
     final margin = PerchSpace.marginOf(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, PerchSpace.sm, margin, 0),
@@ -161,13 +161,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
         autofocus: true,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: AppStrings.searchNotes,
+          hintText: l10n.searchNotes,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: AppStrings.clearSearch,
+                  tooltip: l10n.clearSearch,
                   onPressed: () {
                     _searchController.clear();
                     context.read<ActivityCubit>().setSearch(null);
@@ -188,28 +188,29 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Widget _emptyMonth(BuildContext context, ActivityLoaded state) {
+    final l10n = context.l10n;
     if (state.filters.isActive) {
       return EmptyState(
         icon: Icons.filter_alt_off_outlined,
-        title: AppStrings.activityFilteredEmptyTitle,
-        message: AppStrings.activityFilteredEmptyMessage,
+        title: l10n.activityFilteredEmptyTitle,
+        message: l10n.activityFilteredEmptyMessage,
         action: OutlinedButton(
           onPressed: () {
             _searchController.clear();
             context.read<ActivityCubit>().clearFilters();
           },
-          child: const Text(AppStrings.clearFilters),
+          child: Text(l10n.clearFilters),
         ),
       );
     }
     return EmptyState(
       art: PerchArt.freshMonth,
-      title: AppStrings.activityEmptyTitle,
-      message: AppStrings.activityEmptyMessage,
+      title: l10n.activityEmptyTitle,
+      message: l10n.activityEmptyMessage,
       action: FilledButton.icon(
         onPressed: () => _addEntry(context),
         icon: const Icon(Icons.add),
-        label: const Text(AppStrings.addTransaction),
+        label: Text(l10n.addTransaction),
       ),
     );
   }
@@ -246,6 +247,7 @@ class _FilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.read<ActivityCubit>();
     final filters = state.filters;
     final account = filters.accountId == null
@@ -255,10 +257,10 @@ class _FilterRow extends StatelessWidget {
         ? null
         : state.categoriesById[filters.categoryId];
     final typeLabel = switch (filters.type) {
-      TransactionType.income => AppStrings.typeIncome,
-      TransactionType.expense => AppStrings.typeExpense,
-      TransactionType.transfer => AppStrings.typeTransfer,
-      null => AppStrings.filterAllTypes,
+      TransactionType.income => l10n.typeIncome,
+      TransactionType.expense => l10n.typeExpense,
+      TransactionType.transfer => l10n.typeTransfer,
+      null => l10n.filterAllTypes,
     };
 
     return SizedBox(
@@ -273,7 +275,7 @@ class _FilterRow extends StatelessWidget {
           children: [
             _chip(
               context,
-              label: account?.name ?? AppStrings.filterAllAccounts,
+              label: account?.name ?? l10n.filterAllAccounts,
               active: account != null,
               onPressed: () => _pickAccount(context),
               onCleared: () => cubit.setAccountFilter(null),
@@ -281,7 +283,7 @@ class _FilterRow extends StatelessWidget {
             const SizedBox(width: PerchSpace.sm),
             _chip(
               context,
-              label: category?.name ?? AppStrings.filterAllCategories,
+              label: category?.name ?? l10n.filterAllCategories,
               active: category != null,
               onPressed: () => _pickCategory(context),
               onCleared: () => cubit.setCategoryFilter(null),
@@ -317,14 +319,15 @@ class _FilterRow extends StatelessWidget {
   }
 
   Future<void> _pickAccount(BuildContext context) async {
+    final l10n = context.l10n;
     final cubit = context.read<ActivityCubit>();
     final picked = await _pick<UuidValue?>(context, [
-      const _Option(null, AppStrings.filterAllAccounts, Icons.all_inclusive),
+      _Option(null, l10n.filterAllAccounts, Icons.all_inclusive),
       for (final a in state.accounts)
         _Option(
           a.account.id,
           a.account.archived
-              ? '${a.account.name} · ${AppStrings.archivedLabel}'
+              ? '${a.account.name} · ${l10n.archivedLabel}'
               : a.account.name,
           AppIcons.of(a.account.iconId),
         ),
@@ -333,9 +336,10 @@ class _FilterRow extends StatelessWidget {
   }
 
   Future<void> _pickCategory(BuildContext context) async {
+    final l10n = context.l10n;
     final cubit = context.read<ActivityCubit>();
     final picked = await _pick<UuidValue?>(context, [
-      const _Option(null, AppStrings.filterAllCategories, Icons.all_inclusive),
+      _Option(null, l10n.filterAllCategories, Icons.all_inclusive),
       for (final c in state.categories)
         _Option(c.id, c.name, AppIcons.of(c.iconId)),
     ], selected: state.filters.categoryId);
@@ -343,24 +347,13 @@ class _FilterRow extends StatelessWidget {
   }
 
   Future<void> _pickType(BuildContext context) async {
+    final l10n = context.l10n;
     final cubit = context.read<ActivityCubit>();
     final picked = await _pick<TransactionType?>(context, [
-      const _Option(null, AppStrings.filterAllTypes, Icons.all_inclusive),
-      const _Option(
-        TransactionType.expense,
-        AppStrings.typeExpense,
-        Icons.north_east,
-      ),
-      const _Option(
-        TransactionType.income,
-        AppStrings.typeIncome,
-        Icons.south_west,
-      ),
-      const _Option(
-        TransactionType.transfer,
-        AppStrings.typeTransfer,
-        Icons.swap_horiz,
-      ),
+      _Option(null, l10n.filterAllTypes, Icons.all_inclusive),
+      _Option(TransactionType.expense, l10n.typeExpense, Icons.north_east),
+      _Option(TransactionType.income, l10n.typeIncome, Icons.south_west),
+      _Option(TransactionType.transfer, l10n.typeTransfer, Icons.swap_horiz),
     ], selected: state.filters.type);
     if (picked != null) await cubit.setTypeFilter(picked.value);
   }

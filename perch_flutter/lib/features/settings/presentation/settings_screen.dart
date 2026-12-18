@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/session/session_mode_cubit.dart';
 import '../../auth/presentation/clear_device_button.dart';
 import '../../auth/presentation/delete_account_button.dart';
@@ -72,6 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final settingsState = context.watch<SettingsCubit>().state;
@@ -84,13 +86,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _baseCurrency = settings.baseCurrency;
     }
     final baseCurrency = _baseCurrency ?? settings?.baseCurrency ?? 'HNL';
+    final selectedLocale =
+        context.watch<LocaleCubit>().state?.languageCode ?? '';
 
     Widget sectionHeader(String label) => SectionHeader(label, inset: false);
 
     return Scaffold(
       appBar: AppBar(
         bottom: const ScrollHairline(),
-        title: const Text(AppStrings.settingsTitle),
+        title: Text(l10n.settingsTitle),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -105,17 +109,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               PerchSpace.xxxl,
             ),
             children: [
-              sectionHeader(AppStrings.profileSection),
+              sectionHeader(l10n.profileSection),
               TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.displayNameLabel,
-                ),
+                decoration: InputDecoration(labelText: l10n.displayNameLabel),
               ),
               const SizedBox(height: PerchSpace.xl),
               Text(
-                AppStrings.baseCurrencyLabel,
+                l10n.baseCurrencyLabel,
                 style: text.labelLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -124,14 +126,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SegmentedButton<String>(
                 // Selection reads from the fill; a check would squeeze labels.
                 showSelectedIcon: false,
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'HNL',
-                    label: Text(AppStrings.currencyHnlLabel),
+                    label: Text(l10n.currencyHnlLabel),
                   ),
                   ButtonSegment(
                     value: 'USD',
-                    label: Text(AppStrings.currencyUsdLabel),
+                    label: Text(l10n.currencyUsdLabel),
                   ),
                 ],
                 selected: {baseCurrency},
@@ -142,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                AppStrings.baseCurrencyHelp,
+                l10n.baseCurrencyHelp,
                 style: text.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -153,20 +155,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text(AppStrings.saveProfile),
+                child: Text(l10n.saveProfile),
               ),
-              sectionHeader(AppStrings.exchangeRateSection),
+              sectionHeader(l10n.exchangeRateSection),
               TextField(
                 controller: _rate,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: AppStrings.ratePerUnit(
-                    baseCurrency,
-                    _quoteCurrency,
-                  ),
-                  helperText: AppStrings.exchangeRateHelp,
+                  labelText: l10n.ratePerUnit(baseCurrency, _quoteCurrency),
+                  helperText: l10n.exchangeRateHelp,
                   helperMaxLines: 2,
                   error: FieldError.of(_rateError),
                 ),
@@ -177,15 +176,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text(AppStrings.saveRate),
+                child: Text(l10n.saveRate),
               ),
-              sectionHeader(AppStrings.categoriesSection),
+              sectionHeader(l10n.categoriesSection),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.category_outlined),
-                title: const Text(AppStrings.categoriesManage),
+                title: Text(l10n.categoriesManage),
                 subtitle: Text(
-                  AppStrings.categoriesManageHint,
+                  l10n.categoriesManageHint,
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -195,13 +194,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   MaterialPageRoute(builder: (_) => const CategoriesScreen()),
                 ),
               ),
-              sectionHeader(AppStrings.recurringSection),
+              sectionHeader(l10n.recurringSection),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.autorenew),
-                title: const Text(AppStrings.recurringManage),
+                title: Text(l10n.recurringManage),
                 subtitle: Text(
-                  AppStrings.recurringManageHint,
+                  l10n.recurringManageHint,
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -213,23 +212,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              sectionHeader(AppStrings.themeModeTooltip),
+              sectionHeader(l10n.themeModeTooltip),
               SegmentedButton<ThemeMode>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ThemeMode.system,
-                    icon: Icon(Icons.brightness_auto_outlined),
-                    label: Text(AppStrings.themeSystem),
+                    icon: const Icon(Icons.brightness_auto_outlined),
+                    label: Text(l10n.themeSystem),
                   ),
                   ButtonSegment(
                     value: ThemeMode.light,
-                    icon: Icon(Icons.light_mode_outlined),
-                    label: Text(AppStrings.themeLight),
+                    icon: const Icon(Icons.light_mode_outlined),
+                    label: Text(l10n.themeLight),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
-                    icon: Icon(Icons.dark_mode_outlined),
-                    label: Text(AppStrings.themeDark),
+                    icon: const Icon(Icons.dark_mode_outlined),
+                    label: Text(l10n.themeDark),
                   ),
                 ],
                 selected: {context.watch<ThemeModeCubit>().state},
@@ -237,18 +236,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onSelectionChanged: (selection) =>
                     context.read<ThemeModeCubit>().set(selection.first),
               ),
-              sectionHeader(AppStrings.backupSection),
+              sectionHeader(l10n.languageSection),
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: '', label: Text(l10n.languageSystem)),
+                  ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
+                  ButtonSegment(value: 'es', label: Text(l10n.languageSpanish)),
+                ],
+                selected: {selectedLocale},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) {
+                  final code = selection.first;
+                  context.read<LocaleCubit>().set(
+                    code.isEmpty ? null : Locale(code),
+                  );
+                },
+              ),
+              sectionHeader(l10n.backupSection),
               const BackupSyncSection(),
-              sectionHeader(AppStrings.dataSection),
+              sectionHeader(l10n.dataSection),
               const DataTransferSection(),
               if (context.watch<SessionModeCubit>().state ==
                   SessionMode.synced) ...[
-                sectionHeader(AppStrings.dangerZone),
+                sectionHeader(l10n.dangerZone),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.logout, color: scheme.error),
                   title: Text(
-                    AppStrings.signOut,
+                    l10n.signOut,
                     style: text.bodyLarge?.copyWith(color: scheme.error),
                   ),
                   onTap: () => confirmSignOut(context),
@@ -260,7 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: scheme.error,
                   ),
                   title: Text(
-                    AppStrings.deleteMyAccountAction,
+                    l10n.deleteMyAccountAction,
                     style: text.bodyLarge?.copyWith(color: scheme.error),
                   ),
                   onTap: () => confirmDeleteMyAccount(context),
@@ -268,7 +283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
               if (context.watch<SessionModeCubit>().state ==
                   SessionMode.guest) ...[
-                sectionHeader(AppStrings.dangerZone),
+                sectionHeader(l10n.dangerZone),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
@@ -276,7 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: scheme.error,
                   ),
                   title: Text(
-                    AppStrings.clearDeviceAction,
+                    l10n.clearDeviceAction,
                     style: text.bodyLarge?.copyWith(color: scheme.error),
                   ),
                   onTap: () => confirmClearDevice(context),
@@ -290,23 +305,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _saveProfile() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _savingProfile = true);
-    final error = await context.read<SettingsCubit>().updateProfile(
+    final failure = await context.read<SettingsCubit>().updateProfile(
       displayName: _name.text.trim(),
       baseCurrency: _baseCurrency ?? 'HNL',
     );
     if (!mounted) return;
     setState(() => _savingProfile = false);
     messenger.showSnackBar(
-      SnackBar(content: Text(error ?? AppStrings.settingsSaved)),
+      SnackBar(content: Text(failure?.localize(l10n) ?? l10n.settingsSaved)),
     );
   }
 
   Future<void> _saveRate() async {
+    final l10n = context.l10n;
     final rate = double.tryParse(_rate.text.trim().replaceAll(',', ''));
     if (rate == null || rate <= 0) {
-      setState(() => _rateError = AppStrings.rateInvalid);
+      setState(() => _rateError = l10n.rateInvalid);
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
@@ -322,14 +339,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (!mounted) return;
       setState(() => _savingRate = false);
-      messenger.showSnackBar(
-        const SnackBar(content: Text(AppStrings.rateSaved)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.rateSaved)));
     } on Failure catch (f) {
       if (!mounted) return;
       setState(() {
         _savingRate = false;
-        _rateError = f.message;
+        _rateError = f.localize(l10n);
       });
     }
   }

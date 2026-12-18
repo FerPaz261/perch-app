@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -57,6 +57,7 @@ class _AccountsViewState extends State<_AccountsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.read<AccountsCubit>();
     final state = context.watch<AccountsCubit>().state;
     final settingsState = context.watch<SettingsCubit>().state;
@@ -68,7 +69,7 @@ class _AccountsViewState extends State<_AccountsView> {
     return Scaffold(
       appBar: AppBar(
         bottom: const ScrollHairline(),
-        title: const Text(AppStrings.accountsTitle),
+        title: Text(l10n.accountsTitle),
       ),
       body: _AccountsBody(
         state: state,
@@ -85,7 +86,7 @@ class _AccountsViewState extends State<_AccountsView> {
           ? FloatingActionButton.extended(
               onPressed: () => _openForm(context, cubit),
               icon: const Icon(Icons.add),
-              label: const Text(AppStrings.addAccount),
+              label: Text(l10n.addAccount),
             )
           : null,
     );
@@ -113,29 +114,30 @@ class _AccountsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final current = state;
     return switch (current) {
       AccountsLoading() => const PageSkeleton(rows: 5),
-      AccountsError(:final message) => Center(
+      AccountsError(:final failure) => Center(
         child: EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
       ),
       AccountsLoaded(accounts: []) => Center(
         child: EmptyState(
           art: PerchArt.emptyNest,
-          title: AppStrings.accountsEmptyTitle,
-          message: AppStrings.accountsEmptyMessage,
+          title: l10n.accountsEmptyTitle,
+          message: l10n.accountsEmptyMessage,
           action: FilledButton.icon(
             onPressed: () => _openForm(context, cubit),
             icon: const Icon(Icons.add),
-            label: const Text(AppStrings.addAccount),
+            label: Text(l10n.addAccount),
           ),
         ),
       ),
@@ -152,6 +154,7 @@ class _AccountsBody extends StatelessWidget {
   }
 
   Widget _listDetail(BuildContext context, AccountsLoaded loaded) {
+    final l10n = context.l10n;
     final selected = loaded.accounts
         .where((a) => a.account.id == selectedId)
         .firstOrNull;
@@ -171,10 +174,10 @@ class _AccountsBody extends StatelessWidget {
               onClosed: onClosed,
               onChanged: cubit.refresh,
             ),
-      placeholder: const EmptyState(
+      placeholder: EmptyState(
         icon: Icons.account_balance_outlined,
-        title: AppStrings.accountsPickTitle,
-        message: AppStrings.accountsPickMessage,
+        title: l10n.accountsPickTitle,
+        message: l10n.accountsPickMessage,
       ),
     );
   }
@@ -210,6 +213,7 @@ class _AccountsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final active = state.active;
@@ -234,7 +238,7 @@ class _AccountsList extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppStrings.acrossAllAccounts,
+                      l10n.acrossAllAccounts,
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -250,7 +254,7 @@ class _AccountsList extends StatelessWidget {
               ),
               for (final type in AccountType.values)
                 if (_ofType(active, type).isNotEmpty) ...[
-                  SectionHeader(accountTypeLabel(type)),
+                  SectionHeader(accountTypeLabel(l10n, type)),
                   for (final item in _ofType(active, type))
                     _AccountRow(
                       item: item,
@@ -263,7 +267,7 @@ class _AccountsList extends StatelessWidget {
                 const SizedBox(height: 24),
                 ExpansionTile(
                   title: Text(
-                    AppStrings.archivedSection,
+                    l10n.archivedSection,
                     style: textTheme.labelLarge?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -322,7 +326,7 @@ class _AccountRow extends StatelessWidget {
       ),
       title: account.name,
       meta: archivedRow
-          ? '${account.currency} · ${AppStrings.archivedLabel}'
+          ? '${account.currency} · ${context.l10n.archivedLabel}'
           : account.currency,
       trailing: MoneyText(item.balanceMinor, account.currency),
       subTrailing: showConversion

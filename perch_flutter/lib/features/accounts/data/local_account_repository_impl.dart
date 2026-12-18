@@ -48,7 +48,10 @@ class LocalAccountRepositoryImpl implements AccountRepository {
     try {
       final trimmed = name.trim();
       if (trimmed.isEmpty) {
-        throw PerchException(message: 'Give the account a name.');
+        throw PerchException(
+          message: 'Give the account a name.',
+          code: logic.PerchErrorCode.accountNameRequired.name,
+        );
       }
       final validatedCurrency = _validCurrency(currency);
       return await _store.session.db.transaction((transaction) async {
@@ -89,7 +92,10 @@ class LocalAccountRepositoryImpl implements AccountRepository {
       final account = await _ownedAccount(id);
       final trimmed = name.trim();
       if (trimmed.isEmpty) {
-        throw PerchException(message: 'Give the account a name.');
+        throw PerchException(
+          message: 'Give the account a name.',
+          code: logic.PerchErrorCode.accountNameRequired.name,
+        );
       }
       return await _store.session.db.transaction((transaction) async {
         final updated = await Account.db.updateRow(
@@ -157,7 +163,11 @@ class LocalAccountRepositoryImpl implements AccountRepository {
   String _validCurrency(String code) {
     final normalized = logic.normalizeSupportedCurrency(code);
     if (normalized == null) {
-      throw PerchException(message: logic.unsupportedCurrencyMessage(code));
+      throw PerchException(
+        message: logic.unsupportedCurrencyMessage(code),
+        code: logic.PerchErrorCode.unsupportedCurrency.name,
+        args: [code],
+      );
     }
     return normalized;
   }
@@ -168,7 +178,10 @@ class LocalAccountRepositoryImpl implements AccountRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (account == null) {
-      throw PerchException(message: 'Account not found.');
+      throw PerchException(
+        message: 'Account not found.',
+        code: logic.PerchErrorCode.accountNotFound.name,
+      );
     }
     return account;
   }

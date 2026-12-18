@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/auth/presentation/sign_out_button.dart';
@@ -9,9 +8,10 @@ import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_state.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/transactions/presentation/cubit/activity_cubit.dart';
+import '../l10n/l10n.dart';
 import '../session/session_mode_cubit.dart';
-import '../strings/app_strings.dart';
 import '../sync/sync_cubit.dart';
+import '../utils/dates.dart';
 
 /// Lets tab screens open the shell's modal drawer without owning it: the
 /// shell provides [open]; [ShellMenuButton] consumes it. Screens keep their
@@ -39,7 +39,7 @@ class ShellMenuButton extends StatelessWidget {
     if (open == null) return const SizedBox.shrink();
     return IconButton(
       icon: const Icon(Icons.menu),
-      tooltip: AppStrings.menu,
+      tooltip: context.l10n.menu,
       onPressed: open,
     );
   }
@@ -55,6 +55,7 @@ class PerchDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final settingsState = context.watch<SettingsCubit>().state;
@@ -74,7 +75,7 @@ class PerchDrawer extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppStrings.appName, style: text.headlineSmall),
+                  Text(l10n.appName, style: text.headlineSmall),
                   if (displayName != null && displayName.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
@@ -89,12 +90,12 @@ class PerchDrawer extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.account_balance_wallet_outlined),
-              title: const Text(AppStrings.navAccounts),
+              title: Text(l10n.navAccounts),
               onTap: () => _push(context, const AccountsScreen()),
             ),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
-              title: const Text(AppStrings.navSettings),
+              title: Text(l10n.navSettings),
               onTap: () => _push(context, const SettingsScreen()),
             ),
             const Spacer(),
@@ -103,7 +104,7 @@ class PerchDrawer extends StatelessWidget {
               ListTile(
                 leading: Icon(Icons.logout, color: scheme.error),
                 title: Text(
-                  AppStrings.signOut,
+                  l10n.signOut,
                   style: text.bodyLarge?.copyWith(color: scheme.error),
                 ),
                 onTap: () {
@@ -126,7 +127,7 @@ class PerchDrawer extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      synced ? _syncedStatus(context) : AppStrings.menuOnDevice,
+                      synced ? _syncedStatus(context) : l10n.menuOnDevice,
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -142,6 +143,7 @@ class PerchDrawer extends StatelessWidget {
   }
 
   String _syncedStatus(BuildContext context) {
+    final l10n = context.l10n;
     final state = context.watch<SyncCubit>().state;
     final lastSyncedAt = switch (state) {
       SyncIdle(:final lastSyncedAt) => lastSyncedAt,
@@ -149,10 +151,10 @@ class PerchDrawer extends StatelessWidget {
       SyncAccountGone(:final lastSyncedAt) => lastSyncedAt,
       SyncRunning() => null,
     };
-    if (state is SyncRunning) return AppStrings.backupSynced;
-    if (lastSyncedAt == null) return AppStrings.backupNeverSynced;
-    return AppStrings.backupLastSynced(
-      DateFormat.yMMMd().add_jm().format(lastSyncedAt.toLocal()),
+    if (state is SyncRunning) return l10n.backupSynced;
+    if (lastSyncedAt == null) return l10n.backupNeverSynced;
+    return l10n.backupLastSynced(
+      Dates.dateTime(context, lastSyncedAt.toLocal()),
     );
   }
 

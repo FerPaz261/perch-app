@@ -168,6 +168,8 @@ class Protocol extends _isd.DatabaseSerializationManager
           _isc.getType<_i4jawf6o.SyncPushResult?>,
           _isc.getType<_i4w5gohu.MonthActivity?>,
           _isc.getType<_ijg0uxum.TransactionType?>,
+          _isc.getType<List<String>>,
+          _isc.getType<List<String>?>,
           _isc.getType<List<_imo48aci.CurrencyTotal>>,
           _isc.getType<List<_ikdftuhb.AccountWithBalance>>,
           _isc.getType<List<_im2l3ygq.BudgetStatus>>,
@@ -1514,6 +1516,15 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == _isc.getType<_ijg0uxum.TransactionType?>()) {
       return (data != null ? _ijg0uxum.TransactionType.fromJson(data) : null)
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _isc.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
           as T;
     }
     if (t == List<_imo48aci.CurrencyTotal>) {

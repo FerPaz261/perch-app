@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class AccountsState extends Equatable {
   const AccountsState();
 
@@ -18,12 +20,12 @@ final class AccountsLoading extends AccountsState {
 }
 
 final class AccountsError extends AccountsState {
-  const AccountsError(this.message);
+  const AccountsError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class AccountsLoaded extends AccountsState {

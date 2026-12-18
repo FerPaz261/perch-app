@@ -38,7 +38,7 @@ class AccountFormCubit extends Cubit<AccountFormState> {
       );
       emit(AccountFormSaved(account));
     } on Failure catch (f) {
-      emit(AccountFormError(f.message));
+      emit(AccountFormError(f));
     }
   }
 
@@ -66,7 +66,7 @@ class AccountFormCubit extends Cubit<AccountFormState> {
       );
       emit(AccountFormSaved(account));
     } on Failure catch (f) {
-      emit(AccountFormError(f.message));
+      emit(AccountFormError(f));
     }
   }
 
@@ -76,7 +76,7 @@ class AccountFormCubit extends Cubit<AccountFormState> {
       await _accounts.deleteAccount(id);
       emit(const AccountFormDeleted());
     } on Failure catch (f) {
-      emit(AccountFormError(f.message));
+      emit(AccountFormError(f));
     }
   }
 }

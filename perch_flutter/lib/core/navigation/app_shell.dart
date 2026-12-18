@@ -17,7 +17,7 @@ import '../../features/projects/presentation/plans_screen.dart';
 import '../../features/recurring/domain/recurring_repository.dart';
 import '../../features/stats/presentation/stats_screen.dart';
 import '../../features/transactions/presentation/transaction_sheet.dart';
-import '../strings/app_strings.dart';
+import '../l10n/l10n.dart';
 import 'app_drawer.dart';
 
 /// Adaptive navigation shell: bottom [NavigationBar] on phones, a
@@ -73,24 +73,24 @@ class _AppShellViewState extends State<_AppShellView> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedIndex = 0;
 
-  static const _destinations = [
-    _Destination(AppStrings.navHome, Icons.home_outlined, Icons.home),
-    _Destination(
-      AppStrings.navActivity,
-      Icons.receipt_long_outlined,
-      Icons.receipt_long,
-    ),
-    _Destination(
-      AppStrings.navBudgets,
-      Icons.pie_chart_outline,
-      Icons.pie_chart,
-    ),
-    _Destination(AppStrings.navPlans, Icons.flag_outlined, Icons.flag),
-    _Destination(AppStrings.navStats, Icons.insights_outlined, Icons.insights),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final destinations = [
+      _Destination(l10n.navHome, Icons.home_outlined, Icons.home),
+      _Destination(
+        l10n.navActivity,
+        Icons.receipt_long_outlined,
+        Icons.receipt_long,
+      ),
+      _Destination(
+        l10n.navBudgets,
+        Icons.pie_chart_outline,
+        Icons.pie_chart,
+      ),
+      _Destination(l10n.navPlans, Icons.flag_outlined, Icons.flag),
+      _Destination(l10n.navStats, Icons.insights_outlined, Icons.insights),
+    ];
     final width = MediaQuery.sizeOf(context).width;
     final useRail = width >= 840;
     final body = IndexedStack(
@@ -123,7 +123,7 @@ class _AppShellViewState extends State<_AppShellView> {
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _onDestinationSelected,
                     destinations: [
-                      for (final d in _destinations)
+                      for (final d in destinations)
                         NavigationRailDestination(
                           icon: Icon(d.icon),
                           selectedIcon: Icon(d.selectedIcon),
@@ -146,7 +146,7 @@ class _AppShellViewState extends State<_AppShellView> {
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _onDestinationSelected,
                     destinations: [
-                      for (final d in _destinations)
+                      for (final d in destinations)
                         NavigationDestination(
                           icon: Icon(d.icon),
                           selectedIcon: Icon(d.selectedIcon),
@@ -158,13 +158,13 @@ class _AppShellViewState extends State<_AppShellView> {
               ),
         floatingActionButton: useRail
             ? FloatingActionButton.extended(
-                tooltip: AppStrings.addTransaction,
+                tooltip: l10n.addTransaction,
                 onPressed: _onAddTransaction,
                 icon: const Icon(Icons.add),
-                label: const Text(AppStrings.addShort),
+                label: Text(l10n.addShort),
               )
             : FloatingActionButton(
-                tooltip: AppStrings.addTransaction,
+                tooltip: l10n.addTransaction,
                 onPressed: _onAddTransaction,
                 child: const Icon(Icons.add),
               ),

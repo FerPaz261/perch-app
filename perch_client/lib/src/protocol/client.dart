@@ -820,13 +820,15 @@ class EndpointSettings extends _isc.EndpointRef {
   /// a default USD rate. Idempotent — returns existing settings if present.
   _ida.Future<_id0c106r.UserSettings> bootstrap(
     String displayName,
-    String baseCurrency,
-  ) => caller.callServerEndpoint<_id0c106r.UserSettings>(
+    String baseCurrency, {
+    required String languageCode,
+  }) => caller.callServerEndpoint<_id0c106r.UserSettings>(
     'settings',
     'bootstrap',
     {
       'displayName': displayName,
       'baseCurrency': baseCurrency,
+      'languageCode': languageCode,
     },
   );
 

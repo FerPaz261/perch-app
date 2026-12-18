@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/auth_repository.dart';
 import '../cubit/log_in_cubit.dart';
 import '../email_code_screen.dart';
@@ -75,6 +75,7 @@ class _LogInFieldsState extends State<_LogInFields> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return BlocBuilder<LogInCubit, LogInState>(
@@ -85,8 +86,8 @@ class _LogInFieldsState extends State<_LogInFields> {
             AuthField(
               controller: _email,
               icon: Icons.mail_outline,
-              label: AppStrings.authEmail,
-              error: state.emailError,
+              label: l10n.authEmail,
+              error: state.emailError?.localize(l10n),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
@@ -97,8 +98,8 @@ class _LogInFieldsState extends State<_LogInFields> {
               controller: _password,
               focusNode: _passwordFocus,
               icon: Icons.lock_outline,
-              label: AppStrings.authPassword,
-              error: state.passwordError,
+              label: l10n.authPassword,
+              error: state.passwordError?.localize(l10n),
               obscure: _obscure,
               onToggleObscure: () => setState(() => _obscure = !_obscure),
               autofillHints: const [AutofillHints.password],
@@ -111,13 +112,13 @@ class _LogInFieldsState extends State<_LogInFields> {
                 onPressed: state.busy
                     ? null
                     : () => _openFlow(EmailCodeFlow.resetPassword),
-                child: const Text(AppStrings.authForgotPassword),
+                child: Text(l10n.authForgotPassword),
               ),
             ),
-            AuthProblem(message: state.problem),
+            AuthProblem(message: state.problem?.localize(l10n)),
             const SizedBox(height: PerchSpace.xl),
             AuthSubmitButton(
-              label: AppStrings.authLogIn,
+              label: l10n.authLogIn,
               busy: state.busy,
               onPressed: _logIn,
             ),
@@ -127,7 +128,7 @@ class _LogInFieldsState extends State<_LogInFields> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  AppStrings.authNoAccount,
+                  l10n.authNoAccount,
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -136,7 +137,7 @@ class _LogInFieldsState extends State<_LogInFields> {
                   onPressed: state.busy
                       ? null
                       : () => _openFlow(EmailCodeFlow.createAccount),
-                  child: const Text(AppStrings.authCreateAccount),
+                  child: Text(l10n.authCreateAccount),
                 ),
               ],
             ),

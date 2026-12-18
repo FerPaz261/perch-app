@@ -39,12 +39,12 @@ final class PlanFormDeleted extends PlanFormState {
 }
 
 final class PlanFormError extends PlanFormState {
-  const PlanFormError(this.message);
+  const PlanFormError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 /// Submits the plan form: create, update, or delete one plan.
@@ -71,7 +71,7 @@ class PlanFormCubit extends Cubit<PlanFormState> {
       );
       emit(PlanFormSaved(project));
     } on Failure catch (f) {
-      emit(PlanFormError(f.message));
+      emit(PlanFormError(f));
     }
   }
 
@@ -97,7 +97,7 @@ class PlanFormCubit extends Cubit<PlanFormState> {
       );
       emit(PlanFormSaved(project));
     } on Failure catch (f) {
-      emit(PlanFormError(f.message));
+      emit(PlanFormError(f));
     }
   }
 
@@ -107,7 +107,7 @@ class PlanFormCubit extends Cubit<PlanFormState> {
       await _projects.deleteProject(id);
       emit(const PlanFormDeleted());
     } on Failure catch (f) {
-      emit(PlanFormError(f.message));
+      emit(PlanFormError(f));
     }
   }
 }

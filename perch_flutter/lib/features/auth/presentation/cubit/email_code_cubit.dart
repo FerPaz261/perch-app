@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:perch_client/perch_client.dart' show UuidValue;
 
 import '../../../../core/errors/failures.dart';
-import '../../../../core/strings/app_strings.dart';
 import '../../domain/auth_repository.dart';
 import '../../domain/credentials.dart';
 
@@ -32,10 +31,10 @@ final class EmailCodeState extends Equatable {
   final bool busy;
 
   /// The current step's field error, shown under the field.
-  final String? fieldError;
+  final AuthErrorCode? fieldError;
 
   /// What the server said, shown above the button.
-  final String? problem;
+  final Failure? problem;
 
   /// Goes up each time a new code is sent, so the screen can confirm it.
   final int codesResent;
@@ -47,8 +46,8 @@ final class EmailCodeState extends Equatable {
     EmailCodeStep? step,
     String? email,
     bool busy = false,
-    String? fieldError,
-    String? problem,
+    AuthErrorCode? fieldError,
+    Failure? problem,
     int? codesResent,
     bool signedIn = false,
   }) => EmailCodeState(
@@ -88,7 +87,7 @@ class EmailCodeCubit extends Cubit<EmailCodeState> {
   Future<void> sendCode(String email) async {
     final trimmed = email.trim();
     if (!Credentials.plausibleEmail(trimmed)) {
-      return _invalid(AppStrings.authEmailInvalid);
+      return _invalid(AuthErrorCode.emailInvalid);
     }
     await _run(() async {
       _requestId = await _auth.requestCode(state.flow, email: trimmed);
@@ -106,7 +105,7 @@ class EmailCodeCubit extends Cubit<EmailCodeState> {
     final trimmed = code.trim();
     final requestId = _requestId;
     if (requestId == null) return;
-    if (trimmed.isEmpty) return _invalid(AppStrings.authCodeMissing);
+    if (trimmed.isEmpty) return _invalid(AuthErrorCode.codeMissing);
     await _run(() async {
       _token = await _auth.verifyCode(
         state.flow,
@@ -121,7 +120,7 @@ class EmailCodeCubit extends Cubit<EmailCodeState> {
     final token = _token;
     if (token == null) return;
     if (!Credentials.acceptablePassword(password)) {
-      return _invalid(AppStrings.authPasswordTooWeak);
+      return _invalid(AuthErrorCode.passwordTooWeak);
     }
     await _run(() async {
       await _auth.setPassword(
@@ -141,7 +140,7 @@ class EmailCodeCubit extends Cubit<EmailCodeState> {
     return true;
   }
 
-  void _invalid(String message) => emit(state._copy(fieldError: message));
+  void _invalid(AuthErrorCode code) => emit(state._copy(fieldError: code));
 
   /// Runs one server call at a time; [call] returns the state it leads to.
   Future<void> _run(Future<EmailCodeState> Function() call) async {
@@ -151,7 +150,7 @@ class EmailCodeCubit extends Cubit<EmailCodeState> {
       final next = await call();
       if (!isClosed) emit(next);
     } on Failure catch (f) {
-      if (!isClosed) emit(state._copy(problem: f.message));
+      if (!isClosed) emit(state._copy(problem: f));
     }
   }
 }

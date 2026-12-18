@@ -34,10 +34,10 @@ final class CategoryFormState extends Equatable {
   final bool busy;
 
   /// Name validation (empty, duplicate) shown under the field.
-  final String? nameError;
+  final Failure? nameError;
 
   /// Any other refused action, shown above the actions.
-  final String? problem;
+  final Failure? problem;
 
   final CategoryOutcome? outcome;
 
@@ -51,8 +51,8 @@ final class CategoryFormState extends Equatable {
     CategoryUsage? usage,
     List<Category>? mergeTargets,
     bool? busy,
-    String? nameError,
-    String? problem,
+    Failure? nameError,
+    Failure? problem,
     bool clearErrors = false,
     CategoryOutcome? outcome,
     Category? result,
@@ -107,7 +107,7 @@ class CategoryFormCubit extends Cubit<CategoryFormState> {
         ),
       );
     } on Failure catch (f) {
-      emit(state.copyWith(problem: f.message));
+      emit(state.copyWith(problem: f));
     }
   }
 
@@ -140,9 +140,9 @@ class CategoryFormCubit extends Cubit<CategoryFormState> {
         ),
       );
     } on ValidationFailure catch (f) {
-      emit(state.copyWith(busy: false, nameError: f.message));
+      emit(state.copyWith(busy: false, nameError: f));
     } on Failure catch (f) {
-      emit(state.copyWith(busy: false, problem: f.message));
+      emit(state.copyWith(busy: false, problem: f));
     }
   }
 
@@ -191,17 +191,17 @@ class CategoryFormCubit extends Cubit<CategoryFormState> {
           nameError:
               outcome == CategoryOutcome.archived ||
                   outcome == CategoryOutcome.saved
-              ? f.message
+              ? f
               : null,
           problem:
               outcome == CategoryOutcome.archived ||
                   outcome == CategoryOutcome.saved
               ? null
-              : f.message,
+              : f,
         ),
       );
     } on Failure catch (f) {
-      emit(state.copyWith(busy: false, problem: f.message));
+      emit(state.copyWith(busy: false, problem: f));
     }
   }
 }

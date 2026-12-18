@@ -49,7 +49,7 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
         ),
       );
     } on Failure catch (f) {
-      emit(TransactionFormLoadError(f.message));
+      emit(TransactionFormLoadError(f));
     }
   }
 
@@ -63,7 +63,7 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
         categories: [...s.categories, category],
         recentCategoryIds: [category.id!, ...s.recentCategoryIds],
         submitting: s.submitting,
-        errorMessage: s.errorMessage,
+        error: s.error,
       ),
     );
   }
@@ -108,7 +108,7 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
             );
       emit(TransactionFormSaved(saved));
     } on Failure catch (f) {
-      emit(s.copyWith(submitting: false, errorMessage: f.message));
+      emit(s.copyWith(submitting: false, error: f));
     }
   }
 
@@ -120,7 +120,7 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
       await _transactions.deleteTransaction(id);
       emit(const TransactionFormDeleted());
     } on Failure catch (f) {
-      emit(s.copyWith(submitting: false, errorMessage: f.message));
+      emit(s.copyWith(submitting: false, error: f));
     }
   }
 }

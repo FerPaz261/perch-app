@@ -7,7 +7,6 @@ import 'package:perch_client/perch_client.dart'
         ProjectRepository;
 
 import '../../../../core/errors/failures.dart';
-import '../../../../core/strings/app_strings.dart';
 import '../../domain/category_repository.dart';
 import 'categories_state.dart';
 
@@ -28,7 +27,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
       final all = await _categories.list(includeArchived: true);
       emit(CategoriesLoaded.from(all));
     } on Failure catch (f) {
-      if (state is! CategoriesLoaded) emit(CategoriesError(f.message));
+      if (state is! CategoriesLoaded) emit(CategoriesError(f));
     }
   }
 
@@ -52,7 +51,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
           expense: reloaded.expense,
           income: reloaded.income,
           archived: reloaded.archived,
-          problem: AppStrings.categoriesReorderFailed,
+          reorderFailed: true,
         ),
       );
     }

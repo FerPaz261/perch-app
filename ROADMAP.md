@@ -4,8 +4,12 @@ What's planned next for Perch, grouped roughly by priority rather than fixed dat
 
 ## Up Next
 
-- [ ] **Bilingual support (English & Spanish)** — Full `en` and `es` localization with an in-app language switch (System / English / Español), locale-aware dates and spoken screen-reader amounts, localized validation errors, and language-matched starter categories on onboarding.
+- [x] **Bilingual support (English & Spanish)** — Full `en` and `es` localization with an in-app language switch (System / English / Español), locale-aware dates and spoken screen-reader amounts, localized validation errors, and language-matched starter categories on onboarding.
 - [ ] **More currencies** — Expand beyond `USD` and `HNL` to support any ISO 4217 currency with custom exchange rates, making Perch ready for international users out of the box.
+- [ ] **Number format selector** — Let users choose their preferred decimal and thousands separators (e.g. `1,250.50` vs `1.250,50`) independently of app language.
+- [ ] **App lock** — Optional biometric (fingerprint / Face ID) or PIN lock on launch. Aswell as a setting to start the app either on hiding the money amounts or show them.
+- [ ] **Demo** — Contained Demo local account to show how the money, transactions, recurring pays, budgets, stats,and plans are managed. Different to the normal local demo account, just like a tutorial.
+
 
 ## Stability & Polish
 
@@ -25,11 +29,10 @@ What's planned next for Perch, grouped roughly by priority rather than fixed dat
 ## Import, Export & Localization
 
 - [ ] **CSV export** — Export monthly or filtered transactions to `.csv` alongside full JSON backups.
-- [ ] **Bank statement CSV import** — Import transactions from bank CSV exports with duplicate detection.
+- [ ] **Bank statement CSV import** — Import transactions from bank CSV exports with duplicate detection. (perphaps dynamically creating a match for each bank import with an on device AI.)
 
 ## Insights, Security & Features
 
-- [ ] **App lock** — Optional biometric (fingerprint / Face ID) or PIN lock on launch.
 - [ ] **Local bill reminders** — On-device notifications when manual recurring bills or subscriptions are due.
 - [ ] **Expanded charts & reports** — Net worth over time, per-account balance history charts, custom date ranges, and per-account filtering in Stats.
 - [ ] **Split transactions** — Split a single transaction across multiple categories.

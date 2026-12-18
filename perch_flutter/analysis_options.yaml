@@ -31,6 +31,7 @@ formatter:
   trailing_commas: preserve
 analyzer:
   exclude:
+    - lib/core/l10n/generated/**
     - build/**
     - android/**
     - ios/**

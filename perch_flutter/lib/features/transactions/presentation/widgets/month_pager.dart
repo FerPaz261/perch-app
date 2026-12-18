@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/dates.dart';
 import '../../../../core/theme/tokens.dart';
 
@@ -21,12 +21,13 @@ class MonthPager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           icon: const Icon(Icons.chevron_left),
-          tooltip: AppStrings.previousMonth,
+          tooltip: l10n.previousMonth,
           onPressed: onPrevious,
         ),
         // Narrow phones + app bar actions: shrink rather than overflow.
@@ -37,9 +38,8 @@ class MonthPager extends StatelessWidget {
               duration: PerchMotion.of(context, PerchMotion.short),
               switchInCurve: PerchMotion.standard,
               switchOutCurve: PerchMotion.standard,
-              // K13: titleLarge wherever the pager sits (app bar or body).
               child: Text(
-                Dates.monthTitle(year, month),
+                Dates.monthTitle(context, year, month),
                 key: ValueKey('$year-$month'),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
@@ -48,7 +48,7 @@ class MonthPager extends StatelessWidget {
         ),
         IconButton(
           icon: const Icon(Icons.chevron_right),
-          tooltip: AppStrings.nextMonth,
+          tooltip: l10n.nextMonth,
           onPressed: onNext,
         ),
       ],

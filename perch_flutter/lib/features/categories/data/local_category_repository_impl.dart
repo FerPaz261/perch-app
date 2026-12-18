@@ -110,7 +110,10 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
     for (final (i, id) in orderedIds.indexed) {
       final category = byId[id];
       if (category == null) {
-        throw PerchException(message: logic.CategoryMessages.notFound);
+        throw PerchException(
+          message: logic.CategoryMessages.notFound,
+          code: logic.PerchErrorCode.categoryNotFound.name,
+        );
       }
       if (category.sortOrder != i) {
         updated.add(category.copyWith(sortOrder: i, updatedAt: now));
@@ -140,7 +143,10 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
     final category = await _ownedCategory(id);
     final usage = await _usage(id);
     if (usage.entryCount > 0 || usage.ruleCount > 0) {
-      throw PerchException(message: logic.CategoryMessages.inUse);
+      throw PerchException(
+        message: logic.CategoryMessages.inUse,
+        code: logic.PerchErrorCode.categoryInUse.name,
+      );
     }
     final now = DateTime.now().toUtc();
     await _store.session.db.transaction((transaction) async {
@@ -160,12 +166,18 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
     required UuidValue targetId,
   }) => _guard(() async {
     if (sourceId == targetId) {
-      throw PerchException(message: logic.CategoryMessages.mergeIntoSelf);
+      throw PerchException(
+        message: logic.CategoryMessages.mergeIntoSelf,
+        code: logic.PerchErrorCode.categoryMergeIntoSelf.name,
+      );
     }
     final source = await _ownedCategory(sourceId);
     final target = await _ownedCategory(targetId);
     if (source.kind != target.kind) {
-      throw PerchException(message: logic.CategoryMessages.mergeAcrossKinds);
+      throw PerchException(
+        message: logic.CategoryMessages.mergeAcrossKinds,
+        code: logic.PerchErrorCode.categoryMergeAcrossKinds.name,
+      );
     }
     final now = DateTime.now().toUtc();
     await _store.session.db.transaction((transaction) async {
@@ -238,7 +250,10 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
   String _validName(String name) {
     final trimmed = logic.cleanCategoryName(name);
     if (trimmed == null) {
-      throw PerchException(message: logic.CategoryMessages.nameRequired);
+      throw PerchException(
+        message: logic.CategoryMessages.nameRequired,
+        code: logic.PerchErrorCode.categoryNameRequired.name,
+      );
     }
     return trimmed;
   }
@@ -257,7 +272,11 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
         if (c.id != exceptId) c.name,
     ];
     if (logic.isDuplicateCategoryName(name, names)) {
-      throw PerchException(message: logic.CategoryMessages.duplicate(name));
+      throw PerchException(
+        message: logic.CategoryMessages.duplicate(name),
+        code: logic.PerchErrorCode.categoryDuplicate.name,
+        args: [name],
+      );
     }
   }
 
@@ -307,7 +326,10 @@ class LocalCategoryRepositoryImpl implements CategoryRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (category == null) {
-      throw PerchException(message: logic.CategoryMessages.notFound);
+      throw PerchException(
+        message: logic.CategoryMessages.notFound,
+        code: logic.PerchErrorCode.categoryNotFound.name,
+      );
     }
     return category;
   }

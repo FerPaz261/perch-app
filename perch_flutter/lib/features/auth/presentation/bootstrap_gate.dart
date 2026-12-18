@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_shell.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../settings/presentation/cubit/settings_cubit.dart';
@@ -31,18 +31,19 @@ class _BootstrapGateState extends State<BootstrapGate> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return BlocBuilder<SettingsCubit, SettingsState>(
       builder: (context, state) {
         return switch (state) {
           SettingsInitial() || SettingsLoading() => const LoadingScaffold(),
-          SettingsError(:final message) => Scaffold(
+          SettingsError(:final failure) => Scaffold(
             body: EmptyState(
               icon: Icons.cloud_off_outlined,
-              title: AppStrings.bootstrapErrorTitle,
-              message: message,
+              title: l10n.bootstrapErrorTitle,
+              message: failure.localize(l10n),
               action: FilledButton(
                 onPressed: () => context.read<SettingsCubit>().load(),
-                child: const Text(AppStrings.retry),
+                child: Text(l10n.retry),
               ),
             ),
           ),

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/session/session_mode_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/sync_cubit.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/dates.dart';
 import '../../auth/presentation/backup_sign_in_screen.dart';
 
 /// Settings' "Back up & sync" block. Guest mode pitches the optional
@@ -15,6 +15,7 @@ class BackupSyncSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final mode = context.watch<SessionModeCubit>().state;
@@ -24,7 +25,7 @@ class BackupSyncSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            AppStrings.backupGuestPitch,
+            l10n.backupGuestPitch,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: PerchSpace.lg),
@@ -33,7 +34,7 @@ class BackupSyncSection extends StatelessWidget {
               minimumSize: const Size.fromHeight(48),
             ),
             icon: const Icon(Icons.cloud_upload_outlined),
-            label: const Text(AppStrings.backupStart),
+            label: Text(l10n.backupStart),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const BackupSignInScreen()),
             ),
@@ -47,16 +48,14 @@ class BackupSyncSection extends StatelessWidget {
         final syncing = state is SyncRunning;
         final failed = state is SyncFailed || state is SyncAccountGone;
         final subtitle = switch (state) {
-          SyncRunning() => AppStrings.backupSynced,
-          SyncFailed(:final message) => message,
-          SyncAccountGone() => AppStrings.errorAuth,
+          SyncRunning() => l10n.backupSynced,
+          SyncFailed(:final failure) => failure.localize(l10n),
+          SyncAccountGone() => l10n.errorAuth,
           SyncIdle(:final lastSyncedAt) =>
             lastSyncedAt == null
-                ? AppStrings.backupNeverSynced
-                : AppStrings.backupLastSynced(
-                    DateFormat.yMMMd().add_jm().format(
-                      lastSyncedAt.toLocal(),
-                    ),
+                ? l10n.backupNeverSynced
+                : l10n.backupLastSynced(
+                    Dates.dateTime(context, lastSyncedAt.toLocal()),
                   ),
         };
         return Column(
@@ -68,7 +67,7 @@ class BackupSyncSection extends StatelessWidget {
                 failed ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
                 color: failed ? scheme.error : null,
               ),
-              title: const Text(AppStrings.backupSynced),
+              title: Text(l10n.backupSynced),
               subtitle: Text(
                 subtitle,
                 style: text.bodySmall?.copyWith(
@@ -82,7 +81,7 @@ class BackupSyncSection extends StatelessWidget {
                 minimumSize: const Size.fromHeight(48),
               ),
               icon: const Icon(Icons.sync),
-              label: const Text(AppStrings.backupSyncNow),
+              label: Text(l10n.backupSyncNow),
               onPressed: syncing
                   ? null
                   : () => context.read<SyncCubit>().syncNow(),

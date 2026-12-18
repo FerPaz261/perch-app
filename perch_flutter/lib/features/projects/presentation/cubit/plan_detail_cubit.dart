@@ -22,12 +22,12 @@ final class PlanDetailLoading extends PlanDetailState {
 }
 
 final class PlanDetailError extends PlanDetailState {
-  const PlanDetailError(this.message);
+  const PlanDetailError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 /// [plan] is null when the plan was deleted elsewhere.
@@ -68,12 +68,12 @@ class PlanDetailCubit extends Cubit<PlanDetailState> {
         ),
       );
     } on Failure catch (f) {
-      if (state is! PlanDetailLoaded) emit(PlanDetailError(f.message));
+      if (state is! PlanDetailLoaded) emit(PlanDetailError(f));
     }
   }
 
-  /// Resolves to the user-facing error message, or null on success.
-  Future<String?> addContribution({
+  /// Resolves to the [Failure], or null on success.
+  Future<Failure?> addContribution({
     required int amountMinor,
     required DateTime date,
     String? note,
@@ -88,18 +88,18 @@ class PlanDetailCubit extends Cubit<PlanDetailState> {
       await refresh();
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 
   /// Resolves like [addContribution].
-  Future<String?> deleteContribution(UuidValue id) async {
+  Future<Failure?> deleteContribution(UuidValue id) async {
     try {
       await _projects.deleteContribution(id);
       await refresh();
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 }

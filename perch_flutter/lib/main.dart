@@ -11,10 +11,11 @@ import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/l10n/l10n.dart';
+import 'core/l10n/locale_cubit.dart';
 import 'core/local/local_store.dart';
 import 'core/privacy/privacy_cubit.dart';
 import 'core/session/session_mode_cubit.dart';
-import 'core/strings/app_strings.dart';
 import 'core/sync/auto_push_listener.dart';
 import 'core/sync/sync_cubit.dart';
 import 'core/sync/sync_service.dart';
@@ -132,6 +133,7 @@ class PerchApp extends StatelessWidget {
           BlocProvider(create: (_) => SessionModeCubit(prefs)),
           BlocProvider(create: (_) => PrivacyCubit(prefs)),
           BlocProvider(create: (_) => ThemeModeCubit(prefs)),
+          BlocProvider(create: (_) => LocaleCubit(prefs)),
           BlocProvider(
             create: (context) => SyncCubit(context.read<SyncService>()),
           ),
@@ -141,18 +143,23 @@ class PerchApp extends StatelessWidget {
           ),
         ],
         child: BlocBuilder<ThemeModeCubit, ThemeMode>(
-          builder: (context, themeMode) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: AppStrings.appName,
-            theme: theme.light(),
-            darkTheme: theme.dark(),
-            highContrastTheme: theme.lightHighContrast(),
-            highContrastDarkTheme: theme.darkHighContrast(),
-            themeMode: themeMode,
-            // One skeleton look for every loading state, in the app's
-            // own theme (not the platform's).
-            builder: (context, child) => PerchSkeletonScope(child: child!),
-            home: const AutoPushListener(child: RootGate()),
+          builder: (context, themeMode) => BlocBuilder<LocaleCubit, Locale?>(
+            builder: (context, locale) => MaterialApp(
+              debugShowCheckedModeBanner: false,
+              onGenerateTitle: (context) => context.l10n.appName,
+              locale: locale,
+              localizationsDelegates: perchLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: theme.light(),
+              darkTheme: theme.dark(),
+              highContrastTheme: theme.lightHighContrast(),
+              highContrastDarkTheme: theme.darkHighContrast(),
+              themeMode: themeMode,
+              // One skeleton look for every loading state, in the app's
+              // own theme (not the platform's).
+              builder: (context, child) => PerchSkeletonScope(child: child!),
+              home: const AutoPushListener(child: RootGate()),
+            ),
           ),
         ),
       ),

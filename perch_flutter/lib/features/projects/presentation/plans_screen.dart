@@ -7,8 +7,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/navigation/app_drawer.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -56,6 +56,7 @@ class _PlansViewState extends State<_PlansView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<PlansCubit>();
     final state = cubit.state;
     final settingsState = context.watch<SettingsCubit>().state;
@@ -67,11 +68,11 @@ class _PlansViewState extends State<_PlansView> {
       appBar: AppBar(
         bottom: const ScrollHairline(),
         leading: const ShellMenuButton(),
-        title: const Text(AppStrings.plansTitle),
+        title: Text(l10n.plansTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: AppStrings.addPlan,
+            tooltip: l10n.addPlan,
             onPressed: () => _addPlan(context),
           ),
         ],
@@ -82,17 +83,17 @@ class _PlansViewState extends State<_PlansView> {
           progress: true,
           rows: 4,
         ),
-        PlansError(:final message) => EmptyState(
+        PlansError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
         final PlansLoaded loaded when PerchLayout.isExpanded(context) =>
-          _listDetail(cubit, loaded, baseCurrency),
+          _listDetail(context, cubit, loaded, baseCurrency),
         final PlansLoaded loaded => _PlansBody(
           state: loaded,
           baseCurrency: baseCurrency,
@@ -114,10 +115,12 @@ class _PlansViewState extends State<_PlansView> {
 
   /// Expanded list-detail view: plans on the left, selected plan beside them.
   Widget _listDetail(
+    BuildContext context,
     PlansCubit cubit,
     PlansLoaded loaded,
     String baseCurrency,
   ) {
+    final l10n = context.l10n;
     final selected = loaded.plans
         .where((p) => p.project.id == _selectedId)
         .firstOrNull;
@@ -136,10 +139,10 @@ class _PlansViewState extends State<_PlansView> {
               onClosed: () => setState(() => _selectedId = null),
               onChanged: cubit.refresh,
             ),
-      placeholder: const EmptyState(
+      placeholder: EmptyState(
         icon: Icons.flag_outlined,
-        title: AppStrings.plansPickTitle,
-        message: AppStrings.plansPickMessage,
+        title: l10n.plansPickTitle,
+        message: l10n.plansPickMessage,
       ),
     );
   }
@@ -162,6 +165,7 @@ class _PlansBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final active = state.active;
@@ -171,12 +175,12 @@ class _PlansBody extends StatelessWidget {
     if (state.plans.isEmpty) {
       return EmptyState(
         art: PerchArt.farBranch,
-        title: AppStrings.plansEmptyTitle,
-        message: AppStrings.plansEmptyMessage,
+        title: l10n.plansEmptyTitle,
+        message: l10n.plansEmptyMessage,
         action: FilledButton.icon(
           onPressed: () => _addPlan(context),
           icon: const Icon(Icons.add),
-          label: const Text(AppStrings.addPlan),
+          label: Text(l10n.addPlan),
         ),
       );
     }
@@ -203,7 +207,7 @@ class _PlansBody extends StatelessWidget {
                     PerchSpace.sm,
                   ),
                   child: HeroBlock(
-                    label: AppStrings.plansSavedSoFar,
+                    label: l10n.plansSavedSoFar,
                     value: MoneyText(
                       state.activeSavedMinor,
                       baseCurrency,
@@ -211,7 +215,7 @@ class _PlansBody extends StatelessWidget {
                       color: scheme.onPrimaryContainer,
                     ),
                     supporting: Text(
-                      AppStrings.ofTotal(
+                      l10n.ofTotal(
                         formatMoneyIn(
                           context,
                           state.activeTargetMinor,
@@ -226,7 +230,7 @@ class _PlansBody extends StatelessWidget {
                 const SizedBox(height: PerchSpace.xl),
                 ExpansionTile(
                   title: Text(
-                    AppStrings.archivedSection,
+                    l10n.archivedSection,
                     style: text.labelLarge?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -253,7 +257,7 @@ class _PlansBody extends StatelessWidget {
         title: plan.project.name,
         status: formatMoneyIn(context, plan.savedMinor, baseCurrency),
         caption: [
-          AppStrings.ofTotal(
+          context.l10n.ofTotal(
             formatMoneyIn(
               context,
               plan.project.targetAmountMinor,

@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -116,46 +116,44 @@ class _RuleFormViewState extends State<_RuleFormView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return BlocConsumer<RuleFormCubit, RuleFormState>(
       listener: (context, state) {
         if (state is RuleFormSaved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.ruleSaved)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.ruleSaved)));
           Navigator.of(context).pop(true);
         } else if (state is RuleFormDeleted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.ruleDeleted)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.ruleDeleted)));
           Navigator.of(context).pop(true);
         }
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           bottom: const ScrollHairline(),
-          title: Text(
-            _isEditing ? AppStrings.editRuleTitle : AppStrings.newRuleTitle,
-          ),
+          title: Text(_isEditing ? l10n.editRuleTitle : l10n.newRuleTitle),
         ),
         body: switch (state) {
           RuleFormLoading() => const SingleChildScrollView(
             child: FormSkeleton(fields: 5),
           ),
-          RuleFormLoadError(:final message) => EmptyState(
+          RuleFormLoadError(:final failure) => EmptyState(
             icon: Icons.cloud_off_outlined,
-            title: AppStrings.bootstrapErrorTitle,
-            message: message,
+            title: l10n.bootstrapErrorTitle,
+            message: failure.localize(l10n),
             action: OutlinedButton(
               onPressed: context.read<RuleFormCubit>().load,
-              child: const Text(AppStrings.retry),
+              child: Text(l10n.retry),
             ),
           ),
-          final RuleFormReady ready when ready.accounts.isEmpty =>
-            const EmptyState(
-              art: PerchArt.emptyNest,
-              title: AppStrings.needAccountTitle,
-              message: AppStrings.needAccountMessage,
-            ),
+          final RuleFormReady ready when ready.accounts.isEmpty => EmptyState(
+            art: PerchArt.emptyNest,
+            title: l10n.needAccountTitle,
+            message: l10n.needAccountMessage,
+          ),
           final RuleFormReady ready => _form(context, ready),
           RuleFormSaved() || RuleFormDeleted() => const SizedBox.shrink(),
         },
@@ -164,6 +162,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
   }
 
   Widget _form(BuildContext context, RuleFormReady ready) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final accountId =
@@ -188,14 +187,14 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 SegmentedButton<TransactionType>(
                   // Selection reads from the fill; a check would squeeze labels.
                   showSelectedIcon: false,
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: TransactionType.expense,
-                      label: Text(AppStrings.typeExpense),
+                      label: Text(l10n.typeExpense),
                     ),
                     ButtonSegment(
                       value: TransactionType.income,
-                      label: Text(AppStrings.typeIncome),
+                      label: Text(l10n.typeIncome),
                     ),
                   ],
                   selected: {_type},
@@ -217,8 +216,8 @@ class _RuleFormViewState extends State<_RuleFormView> {
                   controller: _description,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: AppStrings.ruleDescriptionLabel,
-                    hintText: AppStrings.ruleDescriptionHint,
+                    labelText: l10n.ruleDescriptionLabel,
+                    hintText: l10n.ruleDescriptionHint,
                     error: FieldError.of(_descriptionError),
                   ),
                 ),
@@ -229,7 +228,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: AppStrings.amountLabel,
+                    labelText: l10n.amountLabel,
                     prefixText: account == null
                         ? null
                         : '${Money.symbol(account.account.currency)} ',
@@ -252,7 +251,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 ],
                 const SizedBox(height: PerchSpace.xl),
                 _chipSection(
-                  label: AppStrings.accountLabel,
+                  label: l10n.accountLabel,
                   children: [
                     for (final a in ready.accounts)
                       PerchChoiceChip(
@@ -266,7 +265,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 ),
                 const SizedBox(height: PerchSpace.lg),
                 _chipSection(
-                  label: AppStrings.categoryLabel,
+                  label: l10n.categoryLabel,
                   children: [
                     for (final c in ready.categoriesFor(kind))
                       PerchChoiceChip(
@@ -281,19 +280,13 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 ),
                 const SizedBox(height: PerchSpace.lg),
                 _chipSection(
-                  label: AppStrings.frequencyLabel,
+                  label: l10n.frequencyLabel,
                   children: [
-                    for (final (frequency, label) in const [
-                      (RecurrenceFrequency.weekly, AppStrings.frequencyWeekly),
-                      (
-                        RecurrenceFrequency.biweekly,
-                        AppStrings.frequencyBiweekly,
-                      ),
-                      (
-                        RecurrenceFrequency.monthly,
-                        AppStrings.frequencyMonthly,
-                      ),
-                      (RecurrenceFrequency.yearly, AppStrings.frequencyYearly),
+                    for (final (frequency, label) in [
+                      (RecurrenceFrequency.weekly, l10n.frequencyWeekly),
+                      (RecurrenceFrequency.biweekly, l10n.frequencyBiweekly),
+                      (RecurrenceFrequency.monthly, l10n.frequencyMonthly),
+                      (RecurrenceFrequency.yearly, l10n.frequencyYearly),
                     ])
                       ChoiceChip(
                         label: Text(label),
@@ -305,13 +298,13 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 ),
                 const SizedBox(height: PerchSpace.xl),
                 _dateField(
-                  label: AppStrings.nextDueLabel,
+                  label: l10n.nextDueLabel,
                   value: _nextDue,
                   onPicked: (d) => setState(() => _nextDue = d),
                 ),
                 const SizedBox(height: PerchSpace.xl),
                 _dateField(
-                  label: AppStrings.endDateLabel,
+                  label: l10n.endDateLabel,
                   value: _endDate,
                   onPicked: (d) => setState(() => _endDate = d),
                   onCleared: () => setState(() => _endDate = null),
@@ -319,14 +312,11 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 const SizedBox(height: PerchSpace.sm),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    AppStrings.autoPostLabel,
-                    style: text.bodyLarge,
-                  ),
+                  title: Text(l10n.autoPostLabel, style: text.bodyLarge),
                   subtitle: Text(
                     _hasForeignPrice
-                        ? AppStrings.autoPostForeignPriceHelp
-                        : AppStrings.autoPostHelp,
+                        ? l10n.autoPostForeignPriceHelp
+                        : l10n.autoPostHelp,
                     style: text.bodySmall,
                   ),
                   value: _autoPost,
@@ -337,20 +327,14 @@ class _RuleFormViewState extends State<_RuleFormView> {
                 if (_isEditing)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      AppStrings.activeLabel,
-                      style: text.bodyLarge,
-                    ),
-                    subtitle: Text(
-                      AppStrings.activeHelp,
-                      style: text.bodySmall,
-                    ),
+                    title: Text(l10n.activeLabel, style: text.bodyLarge),
+                    subtitle: Text(l10n.activeHelp, style: text.bodySmall),
                     value: _active,
                     onChanged: (v) => setState(() => _active = v),
                   ),
-                if (ready.errorMessage != null) ...[
+                if (ready.error != null) ...[
                   const SizedBox(height: PerchSpace.lg),
-                  FormProblem(ready.errorMessage!),
+                  FormProblem(ready.error!.localize(l10n)),
                 ],
                 const SizedBox(height: PerchSpace.xl),
                 PrimaryButton(
@@ -358,7 +342,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
                   onPressed: ready.submitting
                       ? null
                       : () => _submit(context, accountId, account),
-                  child: const Text(AppStrings.saveRule),
+                  child: Text(l10n.saveRule),
                 ),
                 if (_isEditing) ...[
                   const SizedBox(height: PerchSpace.sm),
@@ -369,7 +353,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
                     style: TextButton.styleFrom(
                       foregroundColor: scheme.error,
                     ),
-                    child: const Text(AppStrings.deleteRuleAction),
+                    child: Text(l10n.deleteRuleAction),
                   ),
                 ],
               ],
@@ -408,14 +392,14 @@ class _RuleFormViewState extends State<_RuleFormView> {
     return TextField(
       readOnly: true,
       controller: TextEditingController(
-        text: value == null ? '' : Dates.shortDate(value),
+        text: value == null ? '' : Dates.shortDate(context, value),
       ),
       decoration: InputDecoration(
         labelText: label,
         suffixIcon: value != null && onCleared != null
             ? IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: AppStrings.noEndDate,
+                tooltip: context.l10n.noEndDate,
                 onPressed: onCleared,
               )
             : const Icon(Icons.calendar_today_outlined),
@@ -440,6 +424,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
     UuidValue? accountId,
     AccountWithBalance? account,
   ) {
+    final l10n = context.l10n;
     final amount = Money.parse(_amount.text);
     final description = _description.text.trim();
     final foreignAmount = _hasForeignPrice
@@ -447,13 +432,13 @@ class _RuleFormViewState extends State<_RuleFormView> {
         : null;
     setState(() {
       _amountError = (amount == null || amount <= 0)
-          ? AppStrings.amountInvalid
+          ? l10n.amountInvalid
           : null;
       _descriptionError = description.isEmpty
-          ? AppStrings.ruleDescriptionRequired
+          ? l10n.ruleDescriptionRequired
           : null;
       _foreignAmountError = _hasForeignPrice && (foreignAmount ?? 0) <= 0
-          ? AppStrings.amountInvalid
+          ? l10n.amountInvalid
           : null;
     });
     if (_amountError != null ||
@@ -482,17 +467,18 @@ class _RuleFormViewState extends State<_RuleFormView> {
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = context.l10n;
     final cubit = context.read<RuleFormCubit>();
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.deleteRuleTitle),
-        content: const Text(AppStrings.deleteRuleMessage),
+        title: Text(l10n.deleteRuleTitle),
+        content: Text(l10n.deleteRuleMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -500,7 +486,7 @@ class _RuleFormViewState extends State<_RuleFormView> {
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(AppStrings.deleteRuleAction),
+            child: Text(l10n.deleteRuleAction),
           ),
         ],
       ),
@@ -532,6 +518,7 @@ class _ForeignPriceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final reduced = MediaQuery.of(context).disableAnimations;
     return Column(
@@ -540,11 +527,11 @@ class _ForeignPriceSection extends StatelessWidget {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(
-            AppStrings.foreignPriceLabel(otherCurrency),
+            l10n.foreignPriceLabel(otherCurrency),
             style: text.bodyLarge,
           ),
           subtitle: Text(
-            AppStrings.foreignPriceHelp(otherCurrency),
+            l10n.foreignPriceHelp(otherCurrency),
             style: text.bodySmall,
           ),
           value: hasForeignPrice,
@@ -563,7 +550,7 @@ class _ForeignPriceSection extends StatelessWidget {
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: AppStrings.foreignAmountLabel(otherCurrency),
+                      labelText: l10n.foreignAmountLabel(otherCurrency),
                       prefixText: '${Money.symbol(otherCurrency)} ',
                       error: FieldError.of(amountError),
                     ),

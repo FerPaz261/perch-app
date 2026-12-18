@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/session/session_mode_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/locale_button.dart';
 import '../../../core/widgets/perch_illustration.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/theme_mode_button.dart';
@@ -16,6 +17,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
@@ -23,28 +25,35 @@ class WelcomeScreen extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.all(PerchSpace.sm),
-          child: Center(heightFactor: 1, child: ThemeModeButton()),
+          child: Center(
+            heightFactor: 1,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: PerchSpace.sm,
+              children: [ThemeModeButton(), LocaleButton()],
+            ),
+          ),
         ),
       ),
       body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(PerchSpace.xxl),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(PerchSpace.xxl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Center(child: PerchIllustration(PerchArt.landing)),
                 const SizedBox(height: PerchSpace.xl),
                 Text(
-                  AppStrings.welcomeTitle,
+                  l10n.welcomeTitle,
                   style: text.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: PerchSpace.sm),
                 Text(
-                  AppStrings.welcomeSubtitle,
+                  l10n.welcomeSubtitle,
                   style: text.bodyLarge?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -56,7 +65,7 @@ class WelcomeScreen extends StatelessWidget {
                   onPressed: () => context.read<SessionModeCubit>().choose(
                     SessionMode.guest,
                   ),
-                  child: const Text(AppStrings.welcomeStartOnDevice),
+                  child: Text(l10n.welcomeStartOnDevice),
                 ),
                 const SizedBox(height: PerchSpace.md),
                 TextButton(
@@ -66,7 +75,7 @@ class WelcomeScreen extends StatelessWidget {
                   onPressed: () => context.read<SessionModeCubit>().choose(
                     SessionMode.synced,
                   ),
-                  child: const Text(AppStrings.welcomeSignIn),
+                  child: Text(l10n.welcomeSignIn),
                 ),
               ],
             ),

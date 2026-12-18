@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/device_reset.dart';
 
 /// Guest mode's equivalent of sign-out: there's no server account to sign
@@ -9,6 +9,7 @@ import '../../../core/sync/device_reset.dart';
 /// mode has no server copy at all, so this is the only chance to keep the
 /// data — hence the same type-to-confirm gate.
 Future<void> confirmClearDevice(BuildContext context) async {
+  final l10n = context.l10n;
   final exportFirst = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => const _ClearDeviceDialog(),
@@ -17,9 +18,7 @@ Future<void> confirmClearDevice(BuildContext context) async {
 
   final messenger = ScaffoldMessenger.of(context);
   await resetLocalDevice(context, exportFirst: exportFirst);
-  messenger.showSnackBar(
-    const SnackBar(content: Text(AppStrings.clearDeviceDone)),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(l10n.clearDeviceDone)));
 }
 
 class _ClearDeviceDialog extends StatefulWidget {
@@ -30,8 +29,6 @@ class _ClearDeviceDialog extends StatefulWidget {
 }
 
 class _ClearDeviceDialogState extends State<_ClearDeviceDialog> {
-  static const _confirmWord = 'DELETE';
-
   final _controller = TextEditingController();
   bool _matches = false;
 
@@ -41,29 +38,31 @@ class _ClearDeviceDialogState extends State<_ClearDeviceDialog> {
     super.dispose();
   }
 
-  void _onChanged(String value) {
-    final matches = value.trim() == _confirmWord;
+  void _onChanged(String value, String confirmWord) {
+    final matches = value.trim() == confirmWord;
     if (matches != _matches) setState(() => _matches = matches);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
+    final confirmWord = l10n.deleteConfirmWord;
     return AlertDialog(
-      title: const Text(AppStrings.clearDeviceTitle),
+      title: Text(l10n.clearDeviceTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(AppStrings.clearDeviceMessage),
+          Text(l10n.clearDeviceMessage),
           const SizedBox(height: 16),
           TextField(
             controller: _controller,
-            onChanged: _onChanged,
+            onChanged: (v) => _onChanged(v, confirmWord),
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: AppStrings.clearDeviceConfirmLabel,
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.deleteConfirmLabel(confirmWord),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
           ),
@@ -72,12 +71,12 @@ class _ClearDeviceDialogState extends State<_ClearDeviceDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancel),
+          child: Text(l10n.cancel),
         ),
         OutlinedButton(
           onPressed: _matches ? () => Navigator.of(context).pop(false) : null,
           style: OutlinedButton.styleFrom(foregroundColor: colors.error),
-          child: const Text(AppStrings.clearDeviceSkipExport),
+          child: Text(l10n.clearDeviceSkipExport),
         ),
         FilledButton(
           onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
@@ -85,7 +84,7 @@ class _ClearDeviceDialogState extends State<_ClearDeviceDialog> {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
           ),
-          child: const Text(AppStrings.clearDeviceExportFirst),
+          child: Text(l10n.clearDeviceExportFirst),
         ),
       ],
     );

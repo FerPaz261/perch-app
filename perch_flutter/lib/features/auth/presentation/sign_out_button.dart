@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/local/local_store.dart';
 import '../../../core/session/session_mode_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../../main.dart';
 
@@ -18,6 +18,7 @@ enum _SignOutChoice { keepData, clearData }
 /// installed. Lives in the auth feature — the one place allowed to talk to
 /// the client directly.
 Future<void> confirmSignOut(BuildContext context) async {
+  final l10n = context.l10n;
   final sessionMode = context.read<SessionModeCubit>();
   final syncService = context.read<SyncService>();
   final store = context.read<LocalStore>();
@@ -26,23 +27,23 @@ Future<void> confirmSignOut(BuildContext context) async {
   final choice = await showDialog<_SignOutChoice>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text(AppStrings.signOutTitle),
-      content: const Text(AppStrings.signOutMessage),
+      title: Text(l10n.signOutTitle),
+      content: Text(l10n.signOutMessage),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text(AppStrings.cancel),
+          child: Text(l10n.cancel),
         ),
         OutlinedButton(
           onPressed: () =>
               Navigator.of(dialogContext).pop(_SignOutChoice.clearData),
           style: OutlinedButton.styleFrom(foregroundColor: colors.error),
-          child: const Text(AppStrings.signOutClearData),
+          child: Text(l10n.signOutClearData),
         ),
         FilledButton(
           onPressed: () =>
               Navigator.of(dialogContext).pop(_SignOutChoice.keepData),
-          child: const Text(AppStrings.signOutKeepData),
+          child: Text(l10n.signOutKeepData),
         ),
       ],
     ),
@@ -55,13 +56,11 @@ Future<void> confirmSignOut(BuildContext context) async {
   if (choice == _SignOutChoice.clearData) {
     await store.wipeAll();
     await sessionMode.choose(SessionMode.undecided);
-    messenger.showSnackBar(
-      const SnackBar(content: Text(AppStrings.signOutClearedDone)),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(l10n.signOutClearedDone)));
   } else {
     await sessionMode.choose(SessionMode.guest);
     messenger.showSnackBar(
-      const SnackBar(content: Text(AppStrings.syncSignedOutKeepCopy)),
+      SnackBar(content: Text(l10n.syncSignedOutKeepCopy)),
     );
   }
 }

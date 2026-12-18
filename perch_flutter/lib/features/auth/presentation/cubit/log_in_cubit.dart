@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../../../../core/strings/app_strings.dart';
 import '../../domain/auth_repository.dart';
 import '../../domain/credentials.dart';
 
@@ -17,11 +16,11 @@ final class LogInState extends Equatable {
   });
 
   final bool busy;
-  final String? emailError;
-  final String? passwordError;
+  final AuthErrorCode? emailError;
+  final AuthErrorCode? passwordError;
 
   /// What the server said. Cleared on the next try.
-  final String? problem;
+  final Failure? problem;
 
   @override
   List<Object?> get props => [busy, emailError, passwordError, problem];
@@ -39,9 +38,9 @@ class LogInCubit extends Cubit<LogInState> {
     final trimmed = email.trim();
     final emailError = Credentials.plausibleEmail(trimmed)
         ? null
-        : AppStrings.authEmailInvalid;
+        : AuthErrorCode.emailInvalid;
     final passwordError = password.isEmpty
-        ? AppStrings.authPasswordMissing
+        ? AuthErrorCode.passwordMissing
         : null;
     if (emailError != null || passwordError != null) {
       emit(LogInState(emailError: emailError, passwordError: passwordError));
@@ -53,7 +52,7 @@ class LogInCubit extends Cubit<LogInState> {
       _emit(const LogInState());
       return true;
     } on Failure catch (f) {
-      _emit(LogInState(problem: f.message));
+      _emit(LogInState(problem: f));
       return false;
     }
   }

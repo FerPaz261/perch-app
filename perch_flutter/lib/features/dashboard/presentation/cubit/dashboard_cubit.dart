@@ -47,32 +47,32 @@ class DashboardCubit extends Cubit<DashboardState> {
       );
     } on Failure catch (f) {
       if (isClosed) return;
-      if (state is! DashboardLoaded) emit(DashboardError(f.message));
+      if (state is! DashboardLoaded) emit(DashboardError(f));
     }
   }
 
-  /// Posts the due occurrence; resolves to the user-facing error message
-  /// when it fails, null on success. [amountMinor] overrides the rule's
-  /// stored amount for this occurrence only.
-  Future<String?> confirmRecurring(UuidValue id, {int? amountMinor}) async {
+  /// Posts the due occurrence; resolves to the [Failure] when it fails, null
+  /// on success. [amountMinor] overrides the rule's stored amount for this
+  /// occurrence only.
+  Future<Failure?> confirmRecurring(UuidValue id, {int? amountMinor}) async {
     try {
       await _recurring.confirm(id, amountMinor: amountMinor);
       await refresh();
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 
   /// Advances past the due occurrence without posting; resolves like
   /// [confirmRecurring].
-  Future<String?> skipRecurring(UuidValue id) async {
+  Future<Failure?> skipRecurring(UuidValue id) async {
     try {
       await _recurring.skip(id);
       await refresh();
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 }

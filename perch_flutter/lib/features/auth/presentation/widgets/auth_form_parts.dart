@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/primary_button.dart';
 
@@ -108,8 +108,8 @@ class AuthField extends StatelessWidget {
             ? null
             : IconButton(
                 tooltip: obscure
-                    ? AppStrings.authShowPassword
-                    : AppStrings.authHidePassword,
+                    ? context.l10n.authShowPassword
+                    : context.l10n.authHidePassword,
                 onPressed: toggle,
                 icon: Icon(
                   obscure

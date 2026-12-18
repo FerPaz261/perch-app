@@ -23,12 +23,12 @@ final class RulesLoading extends RulesState {
 }
 
 final class RulesError extends RulesState {
-  const RulesError(this.message);
+  const RulesError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class RulesLoaded extends RulesState {
@@ -70,7 +70,7 @@ class RulesCubit extends Cubit<RulesState> {
         ),
       );
     } on Failure catch (f) {
-      if (state is! RulesLoaded) emit(RulesError(f.message));
+      if (state is! RulesLoaded) emit(RulesError(f));
     }
   }
 }

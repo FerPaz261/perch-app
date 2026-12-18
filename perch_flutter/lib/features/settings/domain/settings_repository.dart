@@ -19,6 +19,7 @@ abstract interface class SettingsRepository {
   Future<UserSettings> bootstrap({
     required String displayName,
     required String baseCurrency,
+    String languageCode = 'en',
   });
 
   Future<UserSettings> updateSettings({

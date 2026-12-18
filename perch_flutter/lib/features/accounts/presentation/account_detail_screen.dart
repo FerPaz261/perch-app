@@ -7,8 +7,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/money_text.dart';
@@ -103,7 +103,7 @@ class _AccountDetailView extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: AppStrings.edit,
+            tooltip: context.l10n.edit,
             onPressed: () => _edit(context, current),
           ),
         ],
@@ -114,7 +114,10 @@ class _AccountDetailView extends StatelessWidget {
             maxWidth: PerchLayout.listMaxWidth,
           ),
           child: switch (state) {
-            ActivityError(:final message) => _error(context, message),
+            ActivityError(:final failure) => _error(
+              context,
+              failure.localize(context.l10n),
+            ),
             _ => _ledger(context, loaded, current),
           },
         ),
@@ -123,13 +126,14 @@ class _AccountDetailView extends StatelessWidget {
   }
 
   Widget _error(BuildContext context, String message) {
+    final l10n = context.l10n;
     return EmptyState(
       icon: Icons.cloud_off_outlined,
-      title: AppStrings.bootstrapErrorTitle,
+      title: l10n.bootstrapErrorTitle,
       message: message,
       action: OutlinedButton(
         onPressed: context.read<ActivityCubit>().load,
-        child: const Text(AppStrings.retry),
+        child: Text(l10n.retry),
       ),
     );
   }
@@ -171,7 +175,7 @@ class _AccountDetailView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(PerchSpace.xxl),
                   child: Text(
-                    AppStrings.activityEmptyMessage,
+                    context.l10n.activityEmptyMessage,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -273,15 +277,15 @@ class _Header extends StatelessWidget {
               const SizedBox(height: PerchSpace.xs),
               Text(
                 [
-                  accountTypeLabel(account.type),
+                  accountTypeLabel(context.l10n, account.type),
                   account.currency,
-                  AppStrings.startedAt(
+                  context.l10n.startedAt(
                     formatMoneyIn(
                       context,
                       account.openingBalanceMinor,
                       account.currency,
                     ),
-                    Dates.shortDate(account.openingDate),
+                    Dates.shortDate(context, account.openingDate),
                   ),
                 ].join(' · '),
                 style: muted,

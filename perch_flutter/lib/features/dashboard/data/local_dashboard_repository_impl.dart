@@ -24,7 +24,10 @@ class LocalDashboardRepositoryImpl implements DashboardRepository {
   Future<DashboardSummary> summary(int year, int month) async {
     try {
       if (month < 1 || month > 12) {
-        throw PerchException(message: 'Month must be between 1 and 12.');
+        throw PerchException(
+          message: 'Month must be between 1 and 12.',
+          code: logic.PerchErrorCode.invalidMonth.name,
+        );
       }
       final converter = await _store.converter();
 

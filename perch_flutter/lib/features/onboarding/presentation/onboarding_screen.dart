@@ -9,9 +9,10 @@ import 'package:perch_client/perch_client.dart'
         ProjectRepository;
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/local/data_transfer_service.dart';
 import '../../../core/local/local_store.dart';
-import '../../../core/strings/app_strings.dart';
+import '../../../core/widgets/locale_button.dart';
 import '../../settings/domain/settings_repository.dart';
 import 'cubit/onboarding_cubit.dart';
 import 'cubit/onboarding_state.dart';
@@ -97,19 +98,24 @@ class _OnboardingViewState extends State<_OnboardingView> {
           ) !=
           null;
       if (!mounted) return;
+      final l10n = context.l10n;
       messenger.showSnackBar(
         SnackBar(
           content: Text(
             hasSettings
-                ? AppStrings.importSummary(result.imported, result.skipped)
-                : AppStrings.onboardingImportIncomplete,
+                ? l10n.importSummary(result.imported, result.skipped)
+                : l10n.onboardingImportIncomplete,
           ),
         ),
       );
       widget.onDone();
     } catch (e) {
       final failure = e is Failure ? e : failureFrom(e);
-      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(failure.localize(context.l10n))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _importing = false);
     }
@@ -117,14 +123,18 @@ class _OnboardingViewState extends State<_OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final onCancel = widget.onCancel;
     return Scaffold(
-      appBar: onCancel == null
-          ? null
-          : AppBar(
-              bottom: const ScrollHairline(),
-              leading: BackButton(onPressed: onCancel),
-            ),
+      appBar: AppBar(
+        bottom: const ScrollHairline(),
+        automaticallyImplyLeading: false,
+        leading: onCancel == null ? null : BackButton(onPressed: onCancel),
+        actions: const [
+          LocaleButton(),
+          SizedBox(width: PerchSpace.sm),
+        ],
+      ),
       body: SafeArea(
         child: BlocConsumer<OnboardingCubit, OnboardingState>(
           listener: (context, state) {
@@ -133,10 +143,14 @@ class _OnboardingViewState extends State<_OnboardingView> {
             } else if (state is OnboardingError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.failure.localize(l10n)),
                   action: SnackBarAction(
-                    label: AppStrings.retry,
-                    onPressed: () => context.read<OnboardingCubit>().submit(),
+                    label: l10n.retry,
+                    onPressed: () => context.read<OnboardingCubit>().submit(
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ),
                   ),
                 ),
               );
@@ -173,7 +187,11 @@ class _OnboardingViewState extends State<_OnboardingView> {
                               currency: state.currency,
                               onChanged: cubit.currencyChanged,
                               onBack: () => _goToStep(0),
-                              onSubmit: cubit.submit,
+                              onSubmit: () => cubit.submit(
+                                languageCode: Localizations.localeOf(
+                                  context,
+                                ).languageCode,
+                              ),
                               submitting: submitting,
                             ),
                           ],
@@ -182,7 +200,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
                       if (_step == 0)
                         TextButton(
                           onPressed: _importing ? null : _importInstead,
-                          child: const Text(AppStrings.onboardingImportInstead),
+                          child: Text(l10n.onboardingImportInstead),
                         ),
                     ],
                   ),
@@ -237,6 +255,7 @@ class _NameStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final canContinue = displayName.trim().isNotEmpty;
     return Column(
@@ -244,12 +263,12 @@ class _NameStep extends StatelessWidget {
       children: [
         const SizedBox(height: PerchSpace.xxl),
         Text(
-          AppStrings.onboardingNameTitle,
+          l10n.onboardingNameTitle,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: PerchSpace.sm),
         Text(
-          AppStrings.onboardingNameSubtitle,
+          l10n.onboardingNameSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
@@ -260,9 +279,7 @@ class _NameStep extends StatelessWidget {
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-            labelText: AppStrings.onboardingNameHint,
-          ),
+          decoration: InputDecoration(labelText: l10n.onboardingNameHint),
           onChanged: onChanged,
           onFieldSubmitted: (_) {
             if (canContinue) onContinue();
@@ -272,7 +289,7 @@ class _NameStep extends StatelessWidget {
         PrimaryButton(
           expand: true,
           onPressed: canContinue ? onContinue : null,
-          child: const Text(AppStrings.onboardingContinue),
+          child: Text(l10n.onboardingContinue),
         ),
         const SizedBox(height: PerchSpace.xl),
       ],
@@ -297,19 +314,17 @@ class _CurrencyStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: PerchSpace.xxl),
-        Text(
-          AppStrings.onboardingCurrencyTitle,
-          style: text.headlineMedium,
-        ),
+        Text(l10n.onboardingCurrencyTitle, style: text.headlineMedium),
         const SizedBox(height: PerchSpace.sm),
         Text(
-          AppStrings.onboardingCurrencySubtitle,
+          l10n.onboardingCurrencySubtitle,
           style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: PerchSpace.xxl),
@@ -319,12 +334,12 @@ class _CurrencyStep extends StatelessWidget {
           runSpacing: PerchSpace.sm,
           children: [
             ChoiceChip(
-              label: const Text(AppStrings.onboardingCurrencyHnl),
+              label: Text(l10n.onboardingCurrencyHnl),
               selected: currency == OnboardingCurrency.hnl,
               onSelected: (_) => onChanged(OnboardingCurrency.hnl),
             ),
             ChoiceChip(
-              label: const Text(AppStrings.onboardingCurrencyUsd),
+              label: Text(l10n.onboardingCurrencyUsd),
               selected: currency == OnboardingCurrency.usd,
               onSelected: (_) => onChanged(OnboardingCurrency.usd),
             ),
@@ -332,7 +347,7 @@ class _CurrencyStep extends StatelessWidget {
         ),
         const SizedBox(height: PerchSpace.sm),
         Text(
-          AppStrings.onboardingCurrencyHnlHint,
+          l10n.onboardingCurrencyHnlHint,
           style: text.labelSmall?.copyWith(color: colors.primary),
         ),
         const Spacer(),
@@ -340,12 +355,12 @@ class _CurrencyStep extends StatelessWidget {
           children: [
             TextButton(
               onPressed: submitting ? null : onBack,
-              child: const Text(AppStrings.onboardingBack),
+              child: Text(l10n.onboardingBack),
             ),
             const Spacer(),
             PrimaryButton(
               onPressed: submitting ? null : onSubmit,
-              child: const Text(AppStrings.onboardingStart),
+              child: Text(l10n.onboardingStart),
             ),
           ],
         ),

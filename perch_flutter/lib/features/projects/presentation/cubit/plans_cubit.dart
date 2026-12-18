@@ -21,7 +21,7 @@ class PlansCubit extends Cubit<PlansState> {
       final plans = await _projects.list(includeArchived: true);
       emit(PlansLoaded(plans));
     } on Failure catch (f) {
-      if (state is! PlansLoaded) emit(PlansError(f.message));
+      if (state is! PlansLoaded) emit(PlansError(f));
     }
   }
 }

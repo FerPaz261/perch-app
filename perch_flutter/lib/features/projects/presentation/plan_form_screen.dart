@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -70,11 +70,17 @@ class _PlanFormViewState extends State<_PlanFormView> {
     );
     _note = TextEditingController(text: existing?.note ?? '');
     _targetDate = existing?.targetDate;
-    _dateController = TextEditingController(
-      text: _targetDate == null ? '' : Dates.shortDate(_targetDate!),
-    );
+    _dateController = TextEditingController();
     _iconId = existing?.iconId ?? AppIcons.projectIconIds.first;
     _archived = existing?.archived ?? false;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _dateController.text = _targetDate == null
+        ? ''
+        : Dates.shortDate(context, _targetDate!);
   }
 
   @override
@@ -88,6 +94,7 @@ class _PlanFormViewState extends State<_PlanFormView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final settingsState = context.watch<SettingsCubit>().state;
@@ -97,23 +104,21 @@ class _PlanFormViewState extends State<_PlanFormView> {
     return BlocConsumer<PlanFormCubit, PlanFormState>(
       listener: (context, state) {
         if (state is PlanFormSaved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.planSaved)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.planSaved)));
           Navigator.of(context).pop(true);
         } else if (state is PlanFormDeleted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.planDeleted)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.planDeleted)));
           Navigator.of(context).pop(true);
         }
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           bottom: const ScrollHairline(),
-          title: Text(
-            _isEditing ? AppStrings.editPlanTitle : AppStrings.newPlanTitle,
-          ),
+          title: Text(_isEditing ? l10n.editPlanTitle : l10n.newPlanTitle),
         ),
         body: SafeArea(
           child: Center(
@@ -131,14 +136,14 @@ class _PlanFormViewState extends State<_PlanFormView> {
                       TextFormField(
                         controller: _name,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.planNameLabel,
-                          hintText: AppStrings.planNameHint,
+                        decoration: InputDecoration(
+                          labelText: l10n.planNameLabel,
+                          hintText: l10n.planNameHint,
                         ),
                         errorBuilder: FieldError.builder,
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
-                            ? AppStrings.planNameRequired
+                            ? l10n.planNameRequired
                             : null,
                       ),
                       const SizedBox(height: PerchSpace.xl),
@@ -148,14 +153,14 @@ class _PlanFormViewState extends State<_PlanFormView> {
                           decimal: true,
                         ),
                         decoration: InputDecoration(
-                          labelText: AppStrings.planTargetLabel,
+                          labelText: l10n.planTargetLabel,
                           prefixText: '${Money.symbol(baseCurrency)} ',
                         ),
                         errorBuilder: FieldError.builder,
                         validator: (value) {
                           final minor = Money.parse(value ?? '');
                           return (minor == null || minor <= 0)
-                              ? AppStrings.planTargetInvalid
+                              ? l10n.planTargetInvalid
                               : null;
                         },
                       ),
@@ -164,12 +169,12 @@ class _PlanFormViewState extends State<_PlanFormView> {
                         controller: _dateController,
                         readOnly: true,
                         decoration: InputDecoration(
-                          labelText: AppStrings.planTargetDateLabel,
+                          labelText: l10n.planTargetDateLabel,
                           suffixIcon: _targetDate == null
                               ? const Icon(Icons.calendar_today_outlined)
                               : IconButton(
                                   icon: const Icon(Icons.close),
-                                  tooltip: AppStrings.planClearTargetDate,
+                                  tooltip: l10n.planClearTargetDate,
                                   onPressed: () => setState(() {
                                     _targetDate = null;
                                     _dateController.clear();
@@ -179,7 +184,7 @@ class _PlanFormViewState extends State<_PlanFormView> {
                         onTap: _pickDate,
                       ),
                       const SizedBox(height: PerchSpace.xl),
-                      Text(AppStrings.planIconLabel, style: text.labelLarge),
+                      Text(l10n.planIconLabel, style: text.labelLarge),
                       const SizedBox(height: PerchSpace.sm),
                       Wrap(
                         spacing: 8,
@@ -197,9 +202,9 @@ class _PlanFormViewState extends State<_PlanFormView> {
                       TextFormField(
                         controller: _note,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.planNoteLabel,
-                          hintText: AppStrings.noteHint,
+                        decoration: InputDecoration(
+                          labelText: l10n.planNoteLabel,
+                          hintText: l10n.noteHint,
                         ),
                       ),
                       if (_isEditing) ...[
@@ -207,11 +212,11 @@ class _PlanFormViewState extends State<_PlanFormView> {
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            AppStrings.archivedLabel,
+                            l10n.archivedLabel,
                             style: text.bodyLarge,
                           ),
                           subtitle: Text(
-                            AppStrings.planArchiveHelp,
+                            l10n.planArchiveHelp,
                             style: text.bodySmall,
                           ),
                           value: _archived,
@@ -221,13 +226,13 @@ class _PlanFormViewState extends State<_PlanFormView> {
                       ],
                       const SizedBox(height: PerchSpace.xl),
                       if (state is PlanFormError) ...[
-                        FormProblem(state.message),
+                        FormProblem(state.failure.localize(l10n)),
                         const SizedBox(height: PerchSpace.lg),
                       ],
                       PrimaryButton(
                         expand: true,
                         onPressed: state is PlanFormSubmitting ? null : _submit,
-                        child: const Text(AppStrings.savePlan),
+                        child: Text(l10n.savePlan),
                       ),
                       if (_isEditing) ...[
                         const SizedBox(height: PerchSpace.sm),
@@ -238,7 +243,7 @@ class _PlanFormViewState extends State<_PlanFormView> {
                           style: TextButton.styleFrom(
                             foregroundColor: scheme.error,
                           ),
-                          child: const Text(AppStrings.deletePlanAction),
+                          child: Text(l10n.deletePlanAction),
                         ),
                       ],
                     ],
@@ -260,10 +265,10 @@ class _PlanFormViewState extends State<_PlanFormView> {
       firstDate: DateTime(now.year, now.month),
       lastDate: DateTime(now.year + 15),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _targetDate = DateTime.utc(picked.year, picked.month, picked.day);
-        _dateController.text = Dates.shortDate(_targetDate!);
+        _dateController.text = Dates.shortDate(context, _targetDate!);
       });
     }
   }
@@ -295,17 +300,18 @@ class _PlanFormViewState extends State<_PlanFormView> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = context.l10n;
     final cubit = context.read<PlanFormCubit>();
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.deletePlanTitle),
-        content: const Text(AppStrings.deletePlanMessage),
+        title: Text(l10n.deletePlanTitle),
+        content: Text(l10n.deletePlanMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -313,7 +319,7 @@ class _PlanFormViewState extends State<_PlanFormView> {
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(AppStrings.deletePlanAction),
+            child: Text(l10n.deletePlanAction),
           ),
         ],
       ),

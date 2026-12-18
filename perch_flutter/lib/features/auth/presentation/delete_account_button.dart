@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/failures.dart';
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/device_reset.dart';
 import '../../../main.dart';
 
@@ -16,6 +16,7 @@ import '../../../main.dart';
 /// type-to-confirm gate. Reach for the plain two-button dialog for
 /// everything less than this.
 Future<void> confirmDeleteMyAccount(BuildContext context) async {
+  final l10n = context.l10n;
   final exportFirst = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => const _DeleteMyAccountDialog(),
@@ -27,14 +28,12 @@ Future<void> confirmDeleteMyAccount(BuildContext context) async {
     await client.settings.deleteMyAccount();
   } catch (e) {
     final failure = e is Failure ? e : failureFrom(e);
-    messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+    messenger.showSnackBar(SnackBar(content: Text(failure.localize(l10n))));
     return;
   }
   if (!context.mounted) return;
   await resetLocalDevice(context, exportFirst: exportFirst);
-  messenger.showSnackBar(
-    const SnackBar(content: Text(AppStrings.deleteMyAccountDone)),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(l10n.deleteMyAccountDone)));
 }
 
 /// Type-to-confirm gate: both destructive actions stay disabled until the
@@ -48,8 +47,6 @@ class _DeleteMyAccountDialog extends StatefulWidget {
 }
 
 class _DeleteMyAccountDialogState extends State<_DeleteMyAccountDialog> {
-  static const _confirmWord = 'DELETE';
-
   final _controller = TextEditingController();
   bool _matches = false;
 
@@ -59,29 +56,31 @@ class _DeleteMyAccountDialogState extends State<_DeleteMyAccountDialog> {
     super.dispose();
   }
 
-  void _onChanged(String value) {
-    final matches = value.trim() == _confirmWord;
+  void _onChanged(String value, String confirmWord) {
+    final matches = value.trim() == confirmWord;
     if (matches != _matches) setState(() => _matches = matches);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
+    final confirmWord = l10n.deleteConfirmWord;
     return AlertDialog(
-      title: const Text(AppStrings.deleteMyAccountTitle),
+      title: Text(l10n.deleteMyAccountTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(AppStrings.deleteMyAccountMessage),
+          Text(l10n.deleteMyAccountMessage),
           const SizedBox(height: 16),
           TextField(
             controller: _controller,
-            onChanged: _onChanged,
+            onChanged: (v) => _onChanged(v, confirmWord),
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: AppStrings.deleteMyAccountConfirmLabel,
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.deleteConfirmLabel(confirmWord),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
           ),
@@ -90,12 +89,12 @@ class _DeleteMyAccountDialogState extends State<_DeleteMyAccountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancel),
+          child: Text(l10n.cancel),
         ),
         OutlinedButton(
           onPressed: _matches ? () => Navigator.of(context).pop(false) : null,
           style: OutlinedButton.styleFrom(foregroundColor: colors.error),
-          child: const Text(AppStrings.deleteMyAccountSkipExport),
+          child: Text(l10n.deleteMyAccountSkipExport),
         ),
         FilledButton(
           onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
@@ -103,7 +102,7 @@ class _DeleteMyAccountDialogState extends State<_DeleteMyAccountDialog> {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
           ),
-          child: const Text(AppStrings.deleteMyAccountExportFirst),
+          child: Text(l10n.deleteMyAccountExportFirst),
         ),
       ],
     );

@@ -8,9 +8,10 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/synced_refresh.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -55,6 +56,7 @@ class _BudgetsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<BudgetsCubit>();
     final state = cubit.state;
     final now = DateTime.now();
@@ -79,20 +81,20 @@ class _BudgetsView extends StatelessWidget {
           if (!onCurrentMonth)
             IconButton(
               icon: const Icon(Icons.today_outlined),
-              tooltip: AppStrings.backToThisMonth,
+              tooltip: l10n.backToThisMonth,
               onPressed: cubit.goToCurrentMonth,
             ),
         ],
       ),
       body: switch (state) {
         BudgetsLoading() => const PageSkeleton(hero: true, progress: true),
-        BudgetsError(:final message) => EmptyState(
+        BudgetsError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
         final BudgetsLoaded loaded => _BudgetsBody(
@@ -112,6 +114,7 @@ class _BudgetsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final budgeted = state.budgeted;
@@ -119,10 +122,10 @@ class _BudgetsBody extends StatelessWidget {
     final margin = PerchSpace.marginOf(context);
 
     if (state.statuses.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         art: PerchArt.sprig,
-        title: AppStrings.budgetsEmptyTitle,
-        message: AppStrings.budgetsEmptyMessage,
+        title: l10n.budgetsEmptyTitle,
+        message: l10n.budgetsEmptyMessage,
       );
     }
 
@@ -148,8 +151,8 @@ class _BudgetsBody extends StatelessWidget {
                       if (budgeted.isEmpty)
                         EmptyState(
                           art: PerchArt.sprig,
-                          title: AppStrings.budgetsEmptyTitle,
-                          message: AppStrings.budgetsEmptyMessage,
+                          title: l10n.budgetsEmptyTitle,
+                          message: l10n.budgetsEmptyMessage,
                           action: unbudgeted.isEmpty
                               ? null
                               : FilledButton.icon(
@@ -158,7 +161,7 @@ class _BudgetsBody extends StatelessWidget {
                                     unbudgeted.first,
                                   ),
                                   icon: const Icon(Icons.add),
-                                  label: const Text(AppStrings.setBudget),
+                                  label: Text(l10n.setBudget),
                                 ),
                         )
                       else ...[
@@ -175,10 +178,7 @@ class _BudgetsBody extends StatelessWidget {
                           _budgetRow(context, status, scheme),
                       ],
                       if (unbudgeted.isNotEmpty) ...[
-                        const SectionHeader(
-                          AppStrings.budgetsNotBudgeted,
-                          quiet: true,
-                        ),
+                        SectionHeader(l10n.budgetsNotBudgeted, quiet: true),
                         for (final status in unbudgeted)
                           LedgerRow(
                             onTap: () => _editBudget(context, status),
@@ -186,7 +186,7 @@ class _BudgetsBody extends StatelessWidget {
                             title: status.category.name,
                             meta: status.spentMinor == 0
                                 ? null
-                                : AppStrings.spentThisMonth(
+                                : l10n.spentThisMonth(
                                     formatMoneyIn(
                                       context,
                                       status.spentMinor,
@@ -194,7 +194,7 @@ class _BudgetsBody extends StatelessWidget {
                                     ),
                                   ),
                             trailing: Text(
-                              AppStrings.setBudget,
+                              l10n.setBudget,
                               style: text.labelLarge?.copyWith(
                                 color: scheme.primary,
                               ),
@@ -214,19 +214,18 @@ class _BudgetsBody extends StatelessWidget {
 
   /// Monthly budget summary hero: remaining amount and days left.
   Widget _hero(BuildContext context, TextTheme text, ColorScheme scheme) {
+    final l10n = context.l10n;
     final on = scheme.onPrimaryContainer;
     final left = state.leftToSpendMinor;
     final days = state.daysToGo(DateTime.now());
     final supporting = [
-      AppStrings.ofTotal(
+      l10n.ofTotal(
         formatMoneyIn(context, state.budgetTotalMinor, baseCurrency),
       ),
-      if (days != null) AppStrings.daysToGo(days),
+      if (days != null) l10n.daysToGo(days),
     ].join(' · ');
     return HeroBlock(
-      label: AppStrings.budgetsLeftToSpendIn(
-        AppStrings.monthNames[state.month - 1],
-      ),
+      label: l10n.budgetsLeftToSpendIn(Dates.monthName(context, state.month)),
       value: left >= 0
           ? MoneyText(left, baseCurrency, style: text.displaySmall, color: on)
           // Over overall: warning icon + text instead of a red panel.
@@ -236,7 +235,7 @@ class _BudgetsBody extends StatelessWidget {
                 const SizedBox(width: PerchSpace.sm),
                 Flexible(
                   child: Text(
-                    AppStrings.budgetOver(
+                    l10n.budgetOver(
                       formatMoneyIn(context, -left, baseCurrency),
                     ),
                     style: text.headlineMedium?.copyWith(
@@ -256,6 +255,7 @@ class _BudgetsBody extends StatelessWidget {
     BudgetStatus status,
     ColorScheme scheme,
   ) {
+    final l10n = context.l10n;
     final budget = status.budgetMinor!;
     final remaining = budget - status.spentMinor;
     final over = remaining < 0;
@@ -264,15 +264,11 @@ class _BudgetsBody extends StatelessWidget {
       leading: _avatar(status, scheme),
       title: status.category.name,
       status: over
-          ? AppStrings.budgetOver(
-              formatMoneyIn(context, -remaining, baseCurrency),
-            )
-          : AppStrings.budgetLeft(
-              formatMoneyIn(context, remaining, baseCurrency),
-            ),
+          ? l10n.budgetOver(formatMoneyIn(context, -remaining, baseCurrency))
+          : l10n.budgetLeft(formatMoneyIn(context, remaining, baseCurrency)),
       over: over,
       fraction: budget == 0 ? 1.0 : status.spentMinor / budget,
-      caption: AppStrings.budgetSpentOf(
+      caption: l10n.budgetSpentOf(
         formatMoneyIn(context, status.spentMinor, baseCurrency),
         formatMoneyIn(context, budget, baseCurrency),
       ),
@@ -344,6 +340,7 @@ class _BudgetSheetState extends State<_BudgetSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -384,7 +381,7 @@ class _BudgetSheetState extends State<_BudgetSheet> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: AppStrings.budgetAmountLabel,
+                  labelText: l10n.budgetAmountLabel,
                   prefixText: '${Money.symbol(widget.baseCurrency)} ',
                   error: FieldError.of(_error),
                 ),
@@ -394,14 +391,14 @@ class _BudgetSheetState extends State<_BudgetSheet> {
               PrimaryButton(
                 expand: true,
                 onPressed: _submitting ? null : _save,
-                child: const Text(AppStrings.saveBudget),
+                child: Text(l10n.saveBudget),
               ),
               if (_hasBudget) ...[
                 const SizedBox(height: PerchSpace.sm),
                 TextButton(
                   onPressed: _submitting ? null : _remove,
                   style: TextButton.styleFrom(foregroundColor: scheme.error),
-                  child: const Text(AppStrings.removeBudget),
+                  child: Text(l10n.removeBudget),
                 ),
               ],
             ],
@@ -412,44 +409,46 @@ class _BudgetSheetState extends State<_BudgetSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final amount = Money.parse(_amount.text);
     if (amount == null || amount <= 0) {
-      setState(() => _error = AppStrings.budgetAmountInvalid);
+      setState(() => _error = l10n.budgetAmountInvalid);
       return;
     }
     setState(() {
       _error = null;
       _submitting = true;
     });
-    final error = await widget.cubit.saveBudget(
+    final failure = await widget.cubit.saveBudget(
       categoryId: widget.status.category.id!,
       amountMinor: amount,
     );
     if (!mounted) return;
-    if (error != null) {
+    if (failure != null) {
       setState(() {
-        _error = error;
+        _error = failure.localize(l10n);
         _submitting = false;
       });
       return;
     }
-    Navigator.of(context).pop(AppStrings.budgetSaved);
+    Navigator.of(context).pop(l10n.budgetSaved);
   }
 
   Future<void> _remove() async {
+    final l10n = context.l10n;
     setState(() {
       _error = null;
       _submitting = true;
     });
-    final error = await widget.cubit.removeBudget(widget.status.category.id!);
+    final failure = await widget.cubit.removeBudget(widget.status.category.id!);
     if (!mounted) return;
-    if (error != null) {
+    if (failure != null) {
       setState(() {
-        _error = error;
+        _error = failure.localize(l10n);
         _submitting = false;
       });
       return;
     }
-    Navigator.of(context).pop(AppStrings.budgetRemoved);
+    Navigator.of(context).pop(l10n.budgetRemoved);
   }
 }

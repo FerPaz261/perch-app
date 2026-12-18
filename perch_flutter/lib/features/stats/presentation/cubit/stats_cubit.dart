@@ -25,12 +25,12 @@ final class StatsLoading extends StatsState {
 }
 
 final class StatsError extends StatsState {
-  const StatsError(super.year, super.month, this.message);
+  const StatsError(super.year, super.month, this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, failure];
 }
 
 final class StatsLoaded extends StatsState {
@@ -140,7 +140,7 @@ class StatsCubit extends Cubit<StatsState> {
       );
     } on Failure catch (f) {
       if (state.year == year && state.month == month) {
-        emit(StatsError(year, month, f.message));
+        emit(StatsError(year, month, f));
       }
     }
   }

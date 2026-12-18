@@ -6,6 +6,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
 import '../../../budgets/presentation/cubit/budgets_state.dart'
     show budgetLeftMinor;
 
@@ -21,12 +22,12 @@ final class DashboardLoading extends DashboardState {
 }
 
 final class DashboardError extends DashboardState {
-  const DashboardError(this.message);
+  const DashboardError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class DashboardLoaded extends DashboardState {

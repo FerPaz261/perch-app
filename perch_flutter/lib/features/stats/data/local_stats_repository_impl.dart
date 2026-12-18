@@ -21,7 +21,10 @@ class LocalStatsRepositoryImpl implements StatsRepository {
   Future<List<CategorySpend>> categorySpend(int year, int month) async {
     try {
       if (month < 1 || month > 12) {
-        throw PerchException(message: 'Month must be between 1 and 12.');
+        throw PerchException(
+          message: 'Month must be between 1 and 12.',
+          code: logic.PerchErrorCode.invalidMonth.name,
+        );
       }
       final start = DateTime.utc(year, month);
       final end = DateTime.utc(year, month + 1);
@@ -64,7 +67,10 @@ class LocalStatsRepositoryImpl implements StatsRepository {
   }) async {
     try {
       if (month < 1 || month > 12) {
-        throw PerchException(message: 'Month must be between 1 and 12.');
+        throw PerchException(
+          message: 'Month must be between 1 and 12.',
+          code: logic.PerchErrorCode.invalidMonth.name,
+        );
       }
       final span = months.clamp(1, 24);
       final start = DateTime.utc(year, month - span + 1);

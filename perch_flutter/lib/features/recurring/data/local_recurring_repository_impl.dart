@@ -193,17 +193,26 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
     try {
       final rule = await _ownedRule(id);
       if (rule.nextDueDate.isAfter(DateTime.now().toUtc())) {
-        throw PerchException(message: "This one isn't due yet.");
+        throw PerchException(
+          message: "This one isn't due yet.",
+          code: logic.PerchErrorCode.recurringNotDueYet.name,
+        );
       }
       if (amountMinor != null && amountMinor <= 0) {
-        throw PerchException(message: 'Amount must be greater than zero.');
+        throw PerchException(
+          message: 'Amount must be greater than zero.',
+          code: logic.PerchErrorCode.amountMustBePositive.name,
+        );
       }
       final account = await Account.db.findFirstRow(
         _store.session,
         where: (t) => t.id.equals(rule.accountId) & t.deletedAt.equals(null),
       );
       if (account == null) {
-        throw PerchException(message: 'Account not found.');
+        throw PerchException(
+          message: 'Account not found.',
+          code: logic.PerchErrorCode.accountNotFound.name,
+        );
       }
       return await postLocalOccurrence(
         _store,
@@ -249,29 +258,41 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
     required bool autoPost,
   }) async {
     if (amountMinor <= 0) {
-      throw PerchException(message: 'Amount must be greater than zero.');
+      throw PerchException(
+        message: 'Amount must be greater than zero.',
+        code: logic.PerchErrorCode.amountMustBePositive.name,
+      );
     }
     if (description.trim().isEmpty) {
-      throw PerchException(message: 'Give the rule a description.');
+      throw PerchException(
+        message: 'Give the rule a description.',
+        code: logic.PerchErrorCode.recurringDescriptionRequired.name,
+      );
     }
     if (type == TransactionType.transfer) {
       throw PerchException(
         message: 'Recurring transfers are not supported yet.',
+        code: logic.PerchErrorCode.recurringTransfersUnsupported.name,
       );
     }
     if ((foreignAmountMinor == null) != (foreignCurrency == null)) {
       throw PerchException(
         message: 'A foreign price needs both an amount and a currency.',
+        code: logic.PerchErrorCode.foreignPriceIncomplete.name,
       );
     }
     if (foreignAmountMinor != null && foreignAmountMinor <= 0) {
-      throw PerchException(message: 'Amount must be greater than zero.');
+      throw PerchException(
+        message: 'Amount must be greater than zero.',
+        code: logic.PerchErrorCode.amountMustBePositive.name,
+      );
     }
     if (foreignCurrency != null && autoPost) {
       throw PerchException(
         message:
             'Rules with a foreign price need manual confirmation, since '
             "the charge isn't known until the day it's billed.",
+        code: logic.PerchErrorCode.foreignPriceRequiresManualConfirm.name,
       );
     }
     final account = await Account.db.findFirstRow(
@@ -279,7 +300,10 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
       where: (t) => t.id.equals(accountId) & t.deletedAt.equals(null),
     );
     if (account == null) {
-      throw PerchException(message: 'Account not found.');
+      throw PerchException(
+        message: 'Account not found.',
+        code: logic.PerchErrorCode.accountNotFound.name,
+      );
     }
     if (foreignCurrency != null &&
         _validCurrency(foreignCurrency) == account.currency) {
@@ -287,6 +311,8 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
         message:
             "The foreign price must be in a different currency than "
             "the account's (${account.currency}).",
+        code: logic.PerchErrorCode.foreignPriceSameCurrency.name,
+        args: [account.currency],
       );
     }
     if (categoryId != null) {
@@ -295,7 +321,10 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
         where: (t) => t.id.equals(categoryId) & t.deletedAt.equals(null),
       );
       if (category == null) {
-        throw PerchException(message: 'Category not found.');
+        throw PerchException(
+          message: 'Category not found.',
+          code: logic.PerchErrorCode.categoryNotFound.name,
+        );
       }
       final expectedKind = type == TransactionType.income
           ? CategoryKind.income
@@ -305,6 +334,10 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
           message:
               '"${category.name}" is not a ${expectedKind.name} '
               'category.',
+          code: expectedKind == CategoryKind.income
+              ? logic.PerchErrorCode.categoryNotIncome.name
+              : logic.PerchErrorCode.categoryNotExpense.name,
+          args: [category.name],
         );
       }
     }
@@ -316,7 +349,10 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (rule == null) {
-      throw PerchException(message: 'Recurring rule not found.');
+      throw PerchException(
+        message: 'Recurring rule not found.',
+        code: logic.PerchErrorCode.recurringRuleNotFound.name,
+      );
     }
     return rule;
   }
@@ -324,7 +360,11 @@ class LocalRecurringRepositoryImpl implements RecurringRepository {
   String _validCurrency(String code) {
     final normalized = logic.normalizeSupportedCurrency(code);
     if (normalized == null) {
-      throw PerchException(message: logic.unsupportedCurrencyMessage(code));
+      throw PerchException(
+        message: logic.unsupportedCurrencyMessage(code),
+        code: logic.PerchErrorCode.unsupportedCurrency.name,
+        args: [code],
+      );
     }
     return normalized;
   }

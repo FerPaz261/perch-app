@@ -6,6 +6,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/money.dart';
 
 /// Active list filters. All null means "everything this month".
@@ -78,12 +79,12 @@ final class ActivityLoading extends ActivityState {
 }
 
 final class ActivityError extends ActivityState {
-  const ActivityError(super.year, super.month, this.message);
+  const ActivityError(super.year, super.month, this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, failure];
 }
 
 final class ActivityLoaded extends ActivityState {

@@ -24,12 +24,12 @@ final class RuleFormLoading extends RuleFormState {
 }
 
 final class RuleFormLoadError extends RuleFormState {
-  const RuleFormLoadError(this.message);
+  const RuleFormLoadError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class RuleFormReady extends RuleFormState {
@@ -37,13 +37,13 @@ final class RuleFormReady extends RuleFormState {
     required this.accounts,
     required this.categories,
     this.submitting = false,
-    this.errorMessage,
+    this.error,
   });
 
   final List<AccountWithBalance> accounts;
   final List<Category> categories;
   final bool submitting;
-  final String? errorMessage;
+  final Failure? error;
 
   List<Category> categoriesFor(CategoryKind kind) => [
     for (final c in categories)
@@ -52,17 +52,17 @@ final class RuleFormReady extends RuleFormState {
 
   RuleFormReady copyWith({
     bool? submitting,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) => RuleFormReady(
     accounts: accounts,
     categories: categories,
     submitting: submitting ?? this.submitting,
-    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    error: clearError ? null : (error ?? this.error),
   );
 
   @override
-  List<Object?> get props => [accounts, categories, submitting, errorMessage];
+  List<Object?> get props => [accounts, categories, submitting, error];
 }
 
 final class RuleFormSaved extends RuleFormState {
@@ -97,7 +97,7 @@ class RuleFormCubit extends Cubit<RuleFormState> {
         ),
       );
     } on Failure catch (f) {
-      emit(RuleFormLoadError(f.message));
+      emit(RuleFormLoadError(f));
     }
   }
 
@@ -154,7 +154,7 @@ class RuleFormCubit extends Cubit<RuleFormState> {
       }
       emit(const RuleFormSaved());
     } on Failure catch (f) {
-      emit(s.copyWith(submitting: false, errorMessage: f.message));
+      emit(s.copyWith(submitting: false, error: f));
     }
   }
 
@@ -166,7 +166,7 @@ class RuleFormCubit extends Cubit<RuleFormState> {
       await _recurring.deleteRule(id);
       emit(const RuleFormDeleted());
     } on Failure catch (f) {
-      emit(s.copyWith(submitting: false, errorMessage: f.message));
+      emit(s.copyWith(submitting: false, error: f));
     }
   }
 }

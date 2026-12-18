@@ -8,10 +8,11 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/navigation/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -49,6 +50,7 @@ class _StatsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<StatsCubit>();
     final state = cubit.state;
     final now = DateTime.now();
@@ -73,26 +75,26 @@ class _StatsView extends StatelessWidget {
           if (!onCurrentMonth)
             IconButton(
               icon: const Icon(Icons.today_outlined),
-              tooltip: AppStrings.backToThisMonth,
+              tooltip: l10n.backToThisMonth,
               onPressed: cubit.goToCurrentMonth,
             ),
         ],
       ),
       body: switch (state) {
         StatsLoading() => const PageSkeleton(chart: true, rows: 5),
-        StatsError(:final message) => EmptyState(
+        StatsError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
-        final StatsLoaded loaded when loaded.isEmpty => const EmptyState(
+        final StatsLoaded loaded when loaded.isEmpty => EmptyState(
           art: PerchArt.peek,
-          title: AppStrings.statsEmptyTitle,
-          message: AppStrings.statsEmptyMessage,
+          title: l10n.statsEmptyTitle,
+          message: l10n.statsEmptyMessage,
         ),
         final StatsLoaded loaded => _StatsBody(
           state: loaded,
@@ -111,6 +113,7 @@ class _StatsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -134,17 +137,17 @@ class _StatsBody extends StatelessWidget {
                     ),
                     children: [
                       _Answer(state: state, baseCurrency: baseCurrency),
-                      SectionHeader(AppStrings.statsInVsOut),
+                      SectionHeader(l10n.statsInVsOut),
                       _CashflowChart(
                         points: state.cashflow,
                         baseCurrency: baseCurrency,
                       ),
-                      SectionHeader(AppStrings.statsWhereItWent),
+                      SectionHeader(l10n.statsWhereItWent),
                       if (state.spends.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
-                            AppStrings.statsNoSpending,
+                            l10n.statsNoSpending,
                             style: text.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
@@ -206,9 +209,9 @@ class _CashflowChartState extends State<_CashflowChart> {
         children: [
           Row(
             children: [
-              _LegendDot(color: income, label: AppStrings.activityIncome),
+              _LegendDot(color: income, label: context.l10n.activityIncome),
               const SizedBox(width: PerchSpace.lg),
-              _LegendDot(color: expense, label: AppStrings.activityExpenses),
+              _LegendDot(color: expense, label: context.l10n.activityExpenses),
             ],
           ),
           SizedBox(
@@ -270,7 +273,7 @@ class _CashflowChartState extends State<_CashflowChart> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              AppStrings.shortMonthNames[point.month - 1],
+                              Dates.shortMonthName(context, point.month),
                               style: text.labelSmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -421,7 +424,7 @@ class _RankedSpends extends StatelessWidget {
         if (otherMinor > 0)
           row(
             icon: Icons.category_outlined,
-            name: AppStrings.statsOther,
+            name: context.l10n.statsOther,
             minor: otherMinor,
           ),
       ],
@@ -438,6 +441,7 @@ class _Answer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final margin = PerchSpace.marginOf(context);
@@ -445,20 +449,20 @@ class _Answer extends StatelessWidget {
     final cashflow = state.cashflow;
     final previousMonth = cashflow.length < 2
         ? null
-        : AppStrings.monthNames[cashflow[cashflow.length - 2].month - 1];
+        : Dates.monthName(context, cashflow[cashflow.length - 2].month);
     final line = change == null || previousMonth == null
         ? null
         : change < 0
-        ? AppStrings.statsLessThan(
+        ? l10n.statsLessThan(
             formatMoneyIn(context, -change, baseCurrency),
             previousMonth,
           )
         : change > 0
-        ? AppStrings.statsMoreThan(
+        ? l10n.statsMoreThan(
             formatMoneyIn(context, change, baseCurrency),
             previousMonth,
           )
-        : AppStrings.statsSameAs(previousMonth);
+        : l10n.statsSameAs(previousMonth);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, PerchSpace.xl, margin, 0),
@@ -466,7 +470,7 @@ class _Answer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppStrings.statsYouSpent(
+            l10n.statsYouSpent(
               formatMoneyIn(context, state.spentMinor, baseCurrency),
             ),
             style: text.headlineSmall?.copyWith(

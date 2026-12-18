@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../strings/app_strings.dart';
+import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 
 /// App-wide skeleton loading configuration (`skeletonizer`). Colors follow
@@ -252,7 +252,7 @@ class _Zone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: AppStrings.loading,
+      label: context.l10n.loading,
       liveRegion: true,
       child: ExcludeSemantics(child: Skeletonizer.zone(child: child)),
     );

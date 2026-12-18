@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../strings/app_strings.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme_mode_cubit.dart';
 
 /// Appearance toggle button showing the current theme mode icon and label;
@@ -11,9 +11,10 @@ class ThemeModeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final mode = context.watch<ThemeModeCubit>().state;
     return Tooltip(
-      message: AppStrings.themeModeTooltip,
+      message: l10n.themeModeTooltip,
       child: TextButton.icon(
         onPressed: context.read<ThemeModeCubit>().cycle,
         icon: Icon(switch (mode) {
@@ -22,9 +23,9 @@ class ThemeModeButton extends StatelessWidget {
           ThemeMode.dark => Icons.dark_mode_outlined,
         }),
         label: Text(switch (mode) {
-          ThemeMode.system => AppStrings.themeSystem,
-          ThemeMode.light => AppStrings.themeLight,
-          ThemeMode.dark => AppStrings.themeDark,
+          ThemeMode.system => l10n.themeSystem,
+          ThemeMode.light => l10n.themeLight,
+          ThemeMode.dark => l10n.themeDark,
         }),
       ),
     );

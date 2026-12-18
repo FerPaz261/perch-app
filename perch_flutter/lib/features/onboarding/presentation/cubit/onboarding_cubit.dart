@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../../../../core/strings/app_strings.dart';
 import '../../../settings/domain/settings_repository.dart';
 import 'onboarding_state.dart';
 
@@ -25,7 +24,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  Future<void> submit() async {
+  Future<void> submit({String languageCode = 'en'}) async {
     final displayName = state.displayName.trim();
     final currency = state.currency;
 
@@ -34,7 +33,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         OnboardingError(
           displayName: state.displayName,
           currency: currency,
-          message: AppStrings.onboardingNameRequired,
+          failure: const OnboardingNameRequiredFailure(),
         ),
       );
       return;
@@ -45,6 +44,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       final settings = await _repository.bootstrap(
         displayName: displayName,
         baseCurrency: currency.code,
+        languageCode: languageCode,
       );
       emit(
         OnboardingSuccess(
@@ -58,7 +58,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         OnboardingError(
           displayName: displayName,
           currency: currency,
-          message: failure.message,
+          failure: failure,
         ),
       );
     }

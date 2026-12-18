@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../domain/auth_repository.dart';
 import 'cubit/email_code_cubit.dart';
 import 'widgets/auth_form_parts.dart';
@@ -62,11 +62,12 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.authNewCodeSent)));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.authNewCodeSent)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.read<EmailCodeCubit>();
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return BlocConsumer<EmailCodeCubit, EmailCodeState>(
@@ -84,8 +85,8 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
             bottom: const ScrollHairline(),
             scrolledUnderElevation: 0,
             title: Text(switch (state.flow) {
-              EmailCodeFlow.createAccount => AppStrings.createAccountTitle,
-              EmailCodeFlow.resetPassword => AppStrings.resetPasswordTitle,
+              EmailCodeFlow.createAccount => l10n.createAccountTitle,
+              EmailCodeFlow.resetPassword => l10n.resetPasswordTitle,
             }),
           ),
           body: SafeArea(
@@ -103,9 +104,13 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
                     child: KeyedSubtree(
                       key: ValueKey(state.step),
                       child: switch (state.step) {
-                        EmailCodeStep.email => _emailStep(cubit, state),
-                        EmailCodeStep.code => _codeStep(cubit, state),
-                        EmailCodeStep.password => _passwordStep(cubit, state),
+                        EmailCodeStep.email => _emailStep(l10n, cubit, state),
+                        EmailCodeStep.code => _codeStep(l10n, cubit, state),
+                        EmailCodeStep.password => _passwordStep(
+                          l10n,
+                          cubit,
+                          state,
+                        ),
                       },
                     ),
                   ),
@@ -118,18 +123,22 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
     );
   }
 
-  Widget _emailStep(EmailCodeCubit cubit, EmailCodeState state) => _Step(
+  Widget _emailStep(
+    AppLocalizations l10n,
+    EmailCodeCubit cubit,
+    EmailCodeState state,
+  ) => _Step(
     intro: switch (state.flow) {
-      EmailCodeFlow.createAccount => AppStrings.createAccountEmailIntro,
-      EmailCodeFlow.resetPassword => AppStrings.resetPasswordEmailIntro,
+      EmailCodeFlow.createAccount => l10n.createAccountEmailIntro,
+      EmailCodeFlow.resetPassword => l10n.resetPasswordEmailIntro,
     },
-    problem: state.problem,
+    problem: state.problem?.localize(l10n),
     fields: [
       AuthField(
         controller: _email,
         icon: Icons.mail_outline,
-        label: AppStrings.authEmail,
-        error: state.fieldError,
+        label: l10n.authEmail,
+        error: state.fieldError?.localize(l10n),
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
         textInputAction: TextInputAction.done,
@@ -137,21 +146,25 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
       ),
     ],
     button: AuthSubmitButton(
-      label: AppStrings.authSendCode,
+      label: l10n.authSendCode,
       busy: state.busy,
       onPressed: () => cubit.sendCode(_email.text),
     ),
   );
 
-  Widget _codeStep(EmailCodeCubit cubit, EmailCodeState state) => _Step(
-    intro: AppStrings.authCodeIntro(state.email),
-    problem: state.problem,
+  Widget _codeStep(
+    AppLocalizations l10n,
+    EmailCodeCubit cubit,
+    EmailCodeState state,
+  ) => _Step(
+    intro: l10n.authCodeIntro(state.email),
+    problem: state.problem?.localize(l10n),
     fields: [
       AuthField(
         controller: _code,
         icon: Icons.pin_outlined,
-        label: AppStrings.authCode,
-        error: state.fieldError,
+        label: l10n.authCode,
+        error: state.fieldError?.localize(l10n),
         keyboardType: TextInputType.visiblePassword,
         autofillHints: const [AutofillHints.oneTimeCode],
         textInputAction: TextInputAction.done,
@@ -159,33 +172,35 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
       ),
     ],
     button: AuthSubmitButton(
-      label: AppStrings.authCheckCode,
+      label: l10n.authCheckCode,
       busy: state.busy,
       onPressed: () => cubit.checkCode(_code.text),
     ),
     footer: TextButton(
       onPressed: state.busy ? null : cubit.sendNewCode,
-      child: const Text(AppStrings.authSendNewCode),
+      child: Text(l10n.authSendNewCode),
     ),
   );
 
-  Widget _passwordStep(EmailCodeCubit cubit, EmailCodeState state) {
+  Widget _passwordStep(
+    AppLocalizations l10n,
+    EmailCodeCubit cubit,
+    EmailCodeState state,
+  ) {
     final create = state.flow == EmailCodeFlow.createAccount;
     return _Step(
       intro: create
-          ? AppStrings.createAccountPasswordIntro
-          : AppStrings.resetPasswordNewIntro,
-      problem: state.problem,
+          ? l10n.createAccountPasswordIntro
+          : l10n.resetPasswordNewIntro,
+      problem: state.problem?.localize(l10n),
       fields: [
         AutofillGroup(
           child: AuthField(
             controller: _password,
             icon: Icons.lock_outline,
-            label: create
-                ? AppStrings.authPassword
-                : AppStrings.authNewPassword,
-            helper: AppStrings.authPasswordRule,
-            error: state.fieldError,
+            label: create ? l10n.authPassword : l10n.authNewPassword,
+            helper: l10n.authPasswordRule,
+            error: state.fieldError?.localize(l10n),
             obscure: _obscure,
             onToggleObscure: () => setState(() => _obscure = !_obscure),
             autofillHints: const [AutofillHints.newPassword],
@@ -195,9 +210,7 @@ class _EmailCodeViewState extends State<_EmailCodeView> {
         ),
       ],
       button: AuthSubmitButton(
-        label: create
-            ? AppStrings.createAccountFinish
-            : AppStrings.resetPasswordFinish,
+        label: create ? l10n.createAccountFinish : l10n.resetPasswordFinish,
         busy: state.busy,
         onPressed: () => cubit.savePassword(_password.text),
       ),

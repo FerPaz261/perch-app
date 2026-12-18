@@ -4,6 +4,7 @@ import 'package:perch_client/perch_client.dart'
         BudgetRepository,
         CategoryRepository,
         ProjectRepository;
+import 'package:perch_logic/perch_logic.dart' as logic;
 import 'package:serverpod_database/serverpod_database.dart'
     show ColumnOrderingOperations;
 
@@ -185,7 +186,10 @@ class LocalProjectRepositoryImpl implements ProjectRepository {
   }) async {
     try {
       if (amountMinor <= 0) {
-        throw PerchException(message: 'Amount must be greater than zero.');
+        throw PerchException(
+          message: 'Amount must be greater than zero.',
+          code: logic.PerchErrorCode.amountMustBePositive.name,
+        );
       }
       await _ownedProject(projectId);
       return await _store.session.db.transaction((transaction) async {
@@ -219,7 +223,10 @@ class LocalProjectRepositoryImpl implements ProjectRepository {
         where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
       );
       if (contribution == null) {
-        throw PerchException(message: 'Contribution not found.');
+        throw PerchException(
+          message: 'Contribution not found.',
+          code: logic.PerchErrorCode.contributionNotFound.name,
+        );
       }
       final now = DateTime.now().toUtc();
       await _store.session.db.transaction((transaction) async {
@@ -242,14 +249,20 @@ class LocalProjectRepositoryImpl implements ProjectRepository {
   String _validName(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw PerchException(message: 'Give the plan a name.');
+      throw PerchException(
+        message: 'Give the plan a name.',
+        code: logic.PerchErrorCode.planNameRequired.name,
+      );
     }
     return trimmed;
   }
 
   int _validTarget(int targetAmountMinor) {
     if (targetAmountMinor <= 0) {
-      throw PerchException(message: 'Set a target above zero.');
+      throw PerchException(
+        message: 'Set a target above zero.',
+        code: logic.PerchErrorCode.planTargetMustBePositive.name,
+      );
     }
     return targetAmountMinor;
   }
@@ -265,7 +278,10 @@ class LocalProjectRepositoryImpl implements ProjectRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (project == null) {
-      throw PerchException(message: 'Plan not found.');
+      throw PerchException(
+        message: 'Plan not found.',
+        code: logic.PerchErrorCode.planNotFound.name,
+      );
     }
     return project;
   }

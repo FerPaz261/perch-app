@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../strings/app_strings.dart';
+import '../l10n/l10n.dart';
 import '../theme/perch_theme.dart';
 import '../theme/text_theme.dart';
 import '../theme/tokens.dart';
@@ -23,7 +23,9 @@ class PerchWebNotice extends StatelessWidget {
     final theme = PerchTheme(MaterialTheme(textTheme));
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: AppStrings.appName,
+      onGenerateTitle: (context) => context.l10n.appName,
+      localizationsDelegates: perchLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: theme.light(),
       darkTheme: theme.dark(),
       highContrastTheme: theme.lightHighContrast(),
@@ -39,6 +41,7 @@ class _WebNoticeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final reduced = MediaQuery.of(context).disableAnimations;
@@ -69,7 +72,7 @@ class _WebNoticeScreen extends StatelessWidget {
                     const PerchIllustration(PerchArt.nestAtHome),
                     const SizedBox(height: PerchSpace.xxl),
                     Text(
-                      AppStrings.webNoticeTitle,
+                      l10n.webNoticeTitle,
                       textAlign: TextAlign.center,
                       style: text.displaySmall?.copyWith(
                         color: scheme.onSurface,
@@ -77,7 +80,7 @@ class _WebNoticeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      AppStrings.webNoticeBodyPrimary,
+                      l10n.webNoticeBodyPrimary,
                       textAlign: TextAlign.center,
                       style: text.bodyLarge?.copyWith(
                         color: scheme.onSurfaceVariant,
@@ -85,7 +88,7 @@ class _WebNoticeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      AppStrings.webNoticeBodySecondary,
+                      l10n.webNoticeBodySecondary,
                       textAlign: TextAlign.center,
                       style: text.bodyLarge?.copyWith(
                         color: scheme.onSurfaceVariant,

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:perch_client/perch_client.dart' show TransactionType;
+import 'package:perch_flutter/core/l10n/l10n.dart';
 import 'package:perch_flutter/core/privacy/privacy_cubit.dart';
 import 'package:perch_flutter/core/theme/perch_ink.dart';
 import 'package:perch_flutter/core/theme/perch_theme.dart';
@@ -33,17 +34,24 @@ void main() {
   // No Google Fonts in tests: the component layer is what's under test.
   final perch = PerchTheme(MaterialTheme(const TextTheme()));
 
-  Widget host(Widget child, {ThemeData? theme, bool reduced = false}) =>
-      BlocProvider(
-        create: (_) => PrivacyCubit(prefs),
-        child: MaterialApp(
-          theme: theme ?? perch.light(),
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: reduced),
-            child: Scaffold(body: ListView(children: [child])),
-          ),
-        ),
-      );
+  Widget host(
+    Widget child, {
+    ThemeData? theme,
+    bool reduced = false,
+    Locale locale = const Locale('en'),
+  }) => BlocProvider(
+    create: (_) => PrivacyCubit(prefs),
+    child: MaterialApp(
+      locale: locale,
+      localizationsDelegates: perchLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: theme ?? perch.light(),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Scaffold(body: ListView(children: [child])),
+      ),
+    ),
+  );
 
   Widget gallery() => Column(
     children: [
@@ -162,6 +170,13 @@ void main() {
       host(const MoneyText(52000, 'HNL', type: TransactionType.expense)),
     );
     expect(find.bySemanticsLabel('minus 520.00 lempiras'), findsOneWidget);
+    await tester.pumpWidget(
+      host(
+        const MoneyText(52000, 'USD', type: TransactionType.income),
+        locale: const Locale('es'),
+      ),
+    );
+    expect(find.bySemanticsLabel('más 520.00 dólares'), findsOneWidget);
     handle.dispose();
   });
 
@@ -176,6 +191,9 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: perchLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: theme,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
@@ -198,6 +216,9 @@ void main() {
   testWidgets('form skeleton fits a sheet', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: perchLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: perch.light(),
         builder: (context, child) => PerchSkeletonScope(child: child!),
         home: const Scaffold(

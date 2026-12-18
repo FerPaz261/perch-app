@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/session/session_mode_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/sync_cubit.dart';
 import '../../../main.dart';
 import 'widgets/auth_form_parts.dart';
@@ -27,11 +27,12 @@ class _BackupSignInScreenState extends State<BackupSignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         bottom: const ScrollHairline(),
         scrolledUnderElevation: 0,
-        title: const Text(AppStrings.backupSection),
+        title: Text(l10n.backupSection),
       ),
       body: SafeArea(
         child: Center(
@@ -47,7 +48,7 @@ class _BackupSignInScreenState extends State<BackupSignInScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const AuthIntro(AppStrings.backupSignInSubtitle),
+                        AuthIntro(l10n.backupSignInSubtitle),
                         const SizedBox(height: PerchSpace.xl),
                         LogInForm(onSignedIn: _onAuthenticated),
                       ],
@@ -60,19 +61,20 @@ class _BackupSignInScreenState extends State<BackupSignInScreen> {
   }
 
   Future<void> _onAuthenticated() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.backupAdoptTitle),
-        content: const Text(AppStrings.backupAdoptMessage),
+        title: Text(l10n.backupAdoptTitle),
+        content: Text(l10n.backupAdoptMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(AppStrings.backupAdoptConfirm),
+            child: Text(l10n.backupAdoptConfirm),
           ),
         ],
       ),
@@ -100,7 +102,9 @@ class _BackupSignInScreenState extends State<BackupSignInScreen> {
     if (!mounted) return;
     setState(() => _adopting = false);
     final state = syncCubit.state;
-    if (state is SyncFailed) _showSnackBar(state.message, isError: true);
+    if (state is SyncFailed) {
+      _showSnackBar(state.failure.localize(context.l10n), isError: true);
+    }
   }
 
   void _showSnackBar(String message, {bool isError = false}) {

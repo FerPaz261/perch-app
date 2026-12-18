@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../main.dart';
 import 'widgets/auth_form_parts.dart';
 import 'widgets/log_in_form.dart';
@@ -45,6 +45,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isSignedIn) return widget.child;
+    final l10n = context.l10n;
     final onBack = widget.onBack;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -66,10 +67,10 @@ class _SignInScreenState extends State<SignInScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(AppStrings.signInTitle, style: text.headlineMedium),
+                  Text(l10n.signInTitle, style: text.headlineMedium),
                   const SizedBox(height: PerchSpace.sm),
                   Text(
-                    AppStrings.signInSubtitle,
+                    l10n.signInSubtitle,
                     style: text.bodyLarge?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

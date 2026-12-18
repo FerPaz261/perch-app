@@ -24,7 +24,7 @@ class AccountsCubit extends Cubit<AccountsState> {
       );
       emit(AccountsLoaded(accounts));
     } on Failure catch (f) {
-      if (state is! AccountsLoaded) emit(AccountsError(f.message));
+      if (state is! AccountsLoaded) emit(AccountsError(f));
     }
   }
 }

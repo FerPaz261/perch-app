@@ -5,12 +5,13 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/l10n/l10n.dart';
 
-/// Display name for an account type ("Checking", "Card").
-String accountTypeLabel(AccountType type) => switch (type) {
-  AccountType.checking => AppStrings.accountTypeChecking,
-  AccountType.savings => AppStrings.accountTypeSavings,
-  AccountType.cash => AppStrings.accountTypeCash,
-  AccountType.creditCard => AppStrings.accountTypeCard,
-};
+/// Localized display name for an account type ("Checking", "Card").
+String accountTypeLabel(AppLocalizations l10n, AccountType type) =>
+    switch (type) {
+      AccountType.checking => l10n.accountTypeChecking,
+      AccountType.savings => l10n.accountTypeSavings,
+      AccountType.cash => l10n.accountTypeCash,
+      AccountType.creditCard => l10n.accountTypeCard,
+    };

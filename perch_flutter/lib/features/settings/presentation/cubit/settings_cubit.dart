@@ -17,13 +17,13 @@ class SettingsCubit extends Cubit<SettingsState> {
       final settings = await _repository.getSettings();
       emit(SettingsLoaded(settings));
     } on Failure catch (failure) {
-      emit(SettingsError(failure.message));
+      emit(SettingsError(failure));
     }
   }
 
-  /// Saves the profile; resolves to the user-facing error message when it
-  /// fails, null on success.
-  Future<String?> updateProfile({
+  /// Saves the profile; resolves to the [Failure] when it fails, null on
+  /// success.
+  Future<Failure?> updateProfile({
     required String displayName,
     required String baseCurrency,
   }) async {
@@ -35,7 +35,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       emit(SettingsLoaded(settings));
       return null;
     } on Failure catch (failure) {
-      return failure.message;
+      return failure;
     }
   }
 }

@@ -70,7 +70,7 @@ class ActivityCubit extends Cubit<ActivityState> {
         ),
       );
     } on Failure catch (f) {
-      emit(ActivityError(s.year, s.month, f.message));
+      emit(ActivityError(s.year, s.month, f));
     }
   }
 
@@ -165,7 +165,7 @@ class ActivityCubit extends Cubit<ActivityState> {
       }
       emit(_rebuilt(current, activity: activity, refreshing: false));
     } on Failure catch (f) {
-      emit(ActivityError(year, month, f.message));
+      emit(ActivityError(year, month, f));
     }
   }
 

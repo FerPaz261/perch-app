@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:perch_client/src/protocol/protocol.dart' as _i80pax96;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 
 /// Serializable exception for user-facing validation/business errors.
@@ -20,25 +21,51 @@ abstract class PerchException
         _isc.SerializableException,
         _isc.SerializableModel,
         _isc.ProtocolSerialization {
-  PerchException._({required this.message});
+  PerchException._({
+    required this.message,
+    this.code,
+    this.args,
+  });
 
-  factory PerchException({required String message}) = _PerchExceptionImpl;
+  factory PerchException({
+    required String message,
+    String? code,
+    List<String>? args,
+  }) = _PerchExceptionImpl;
 
   factory PerchException.fromJson(Map<String, dynamic> jsonSerialization) {
-    return PerchException(message: jsonSerialization['message'] as String);
+    return PerchException(
+      message: jsonSerialization['message'] as String,
+      code: jsonSerialization['code'] as String?,
+      args: jsonSerialization['args'] == null
+          ? null
+          : _i80pax96.Protocol().deserialize<List<String>>(
+              jsonSerialization['args'],
+            ),
+    );
   }
 
   String message;
 
+  String? code;
+
+  List<String>? args;
+
   /// Returns a shallow copy of this [PerchException]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
-  PerchException copyWith({String? message});
+  PerchException copyWith({
+    String? message,
+    String? code,
+    List<String>? args = const _isc.$UndefinedList<String>(),
+  });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'PerchException',
       'message': message,
+      if (code != null) 'code': code,
+      if (args != null) 'args': args?.toJson(),
     };
   }
 
@@ -47,23 +74,45 @@ abstract class PerchException
     return {
       '__className__': 'PerchException',
       'message': message,
+      if (code != null) 'code': code,
+      if (args != null) 'args': args?.toJson(),
     };
   }
 
   @override
   String toString() {
-    return 'PerchException(message: $message)';
+    return 'PerchException(message: $message, code: $code, args: $args)';
   }
 }
 
+class _Undefined {}
+
 class _PerchExceptionImpl extends PerchException {
-  _PerchExceptionImpl({required String message}) : super._(message: message);
+  _PerchExceptionImpl({
+    required String message,
+    String? code,
+    List<String>? args,
+  }) : super._(
+         message: message,
+         code: code,
+         args: args,
+       );
 
   /// Returns a shallow copy of this [PerchException]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
   @override
-  PerchException copyWith({String? message}) {
-    return PerchException(message: message ?? this.message);
+  PerchException copyWith({
+    String? message,
+    Object? code = _Undefined,
+    List<String>? args = const _isc.$UndefinedList<String>(),
+  }) {
+    return PerchException(
+      message: message ?? this.message,
+      code: code is String? ? code : this.code,
+      args: args is _isc.UndefinedSentinel
+          ? this.args?.map((e0) => e0).toList()
+          : args,
+    );
   }
 }

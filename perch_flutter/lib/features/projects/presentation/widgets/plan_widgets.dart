@@ -6,8 +6,9 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/privacy/privacy_cubit.dart';
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/utils/dates.dart';
 import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/progress_row.dart';
 
@@ -19,21 +20,23 @@ String planPaceLine(
   String baseCurrency, {
   DateTime? now,
 }) {
+  final l10n = context.l10n;
   final remaining = plan.project.targetAmountMinor - plan.savedMinor;
-  if (remaining <= 0) return AppStrings.planReached;
+  if (remaining <= 0) return l10n.planReached;
   final target = plan.project.targetDate;
   final n = now ?? DateTime.now();
   final monthsLeft = target == null
       ? 0
       : (target.year - n.year) * 12 + (target.month - n.month);
   if (target == null || monthsLeft <= 0) {
-    return AppStrings.planToGo(formatMoneyIn(context, remaining, baseCurrency));
+    return l10n.planToGo(formatMoneyIn(context, remaining, baseCurrency));
   }
   final perMonth = (remaining / monthsLeft).ceil();
+  final monthName = Dates.monthName(context, target.month);
   final monthLabel = target.year == n.year
-      ? AppStrings.monthNames[target.month - 1]
-      : '${AppStrings.monthNames[target.month - 1]} ${target.year}';
-  return AppStrings.planMonthlyPace(
+      ? monthName
+      : '$monthName ${target.year}';
+  return l10n.planMonthlyPace(
     formatMoneyIn(context, perMonth, baseCurrency),
     monthLabel,
   );

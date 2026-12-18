@@ -7,8 +7,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../l10n/l10n.dart';
 import '../privacy/privacy_cubit.dart';
-import '../strings/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../utils/money.dart';
 
@@ -60,14 +60,13 @@ class MoneyText extends StatelessWidget {
         ? Money.masked(minor, currency, showPlus: showPlus)
         : Money.format(minor, currency, showPlus: showPlus);
 
+    final l10n = context.l10n;
     // Read the sign and currency as words ("minus 520.00 lempiras");
     // privacy mode never leaks digits to screen readers either.
     String spoken({required bool negative, bool plus = false}) =>
-        AppStrings.spokenAmount(
-          negative
-              ? AppStrings.spokenMinus
-              : (plus ? AppStrings.spokenPlus : null),
-          hidden ? AppStrings.spokenHidden : Money.digits(minor),
+        l10n.spokenAmount(
+          negative ? l10n.spokenMinus : (plus ? l10n.spokenPlus : null),
+          hidden ? l10n.spokenHidden : Money.digits(minor),
           currency,
         );
 

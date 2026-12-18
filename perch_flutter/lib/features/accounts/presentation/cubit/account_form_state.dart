@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class AccountFormState extends Equatable {
   const AccountFormState();
 
@@ -36,10 +38,10 @@ final class AccountFormDeleted extends AccountFormState {
 }
 
 final class AccountFormError extends AccountFormState {
-  const AccountFormError(this.message);
+  const AccountFormError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

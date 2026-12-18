@@ -7,10 +7,10 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/local/local_store.dart';
 import '../../../core/navigation/app_drawer.dart';
 import '../../../core/privacy/privacy_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/dates.dart';
@@ -58,6 +58,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<DashboardCubit>();
     final settingsState = context.watch<SettingsCubit>().state;
     final settings = settingsState is SettingsLoaded
@@ -70,7 +71,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         bottom: const ScrollHairline(),
         leading: const ShellMenuButton(),
-        title: Text(_greeting(settings?.displayName)),
+        title: Text(_greeting(l10n, settings?.displayName)),
         actions: [
           IconButton(
             icon: Icon(
@@ -78,22 +79,20 @@ class HomeScreen extends StatelessWidget {
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
             ),
-            tooltip: amountsHidden
-                ? AppStrings.showAmounts
-                : AppStrings.hideAmounts,
+            tooltip: amountsHidden ? l10n.showAmounts : l10n.hideAmounts,
             onPressed: () => context.read<PrivacyCubit>().toggle(),
           ),
         ],
       ),
       body: switch (cubit.state) {
         DashboardLoading() => const PageSkeleton(hero: true),
-        DashboardError(:final message) => EmptyState(
+        DashboardError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
         final DashboardLoaded loaded => _HomeBody(
@@ -106,13 +105,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  String _greeting(String? name) {
+  String _greeting(AppLocalizations l10n, String? name) {
     final hour = DateTime.now().hour;
     final base = hour < 12
-        ? AppStrings.goodMorning
+        ? l10n.goodMorning
         : hour < 18
-        ? AppStrings.goodAfternoon
-        : AppStrings.goodEvening;
+        ? l10n.goodAfternoon
+        : l10n.goodEvening;
     final trimmed = name?.trim();
     return (trimmed == null || trimmed.isEmpty) ? base : '$base, $trimmed';
   }
@@ -136,6 +135,7 @@ class _HomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final summary = state.summary;
@@ -161,7 +161,7 @@ class _HomeBody extends StatelessWidget {
                   PerchSpace.lg,
                 ),
                 child: Text(
-                  Dates.fullDate(DateTime.now()),
+                  Dates.fullDate(context, DateTime.now()),
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -171,9 +171,7 @@ class _HomeBody extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: margin),
                 child: HeroBlock(
-                  label:
-                      '${AppStrings.homeNetWorth} · '
-                      '${Money.symbol(baseCurrency)}',
+                  label: '${l10n.homeNetWorth} · ${Money.symbol(baseCurrency)}',
                   value: CountUpMoney(
                     minor: summary.netWorthBaseMinor,
                     currency: baseCurrency,
@@ -194,7 +192,7 @@ class _HomeBody extends StatelessWidget {
                             color: onHero,
                           ),
                           Text(
-                            ' ${AppStrings.homeNetThisMonth}',
+                            ' ${l10n.homeNetThisMonth}',
                             style: text.bodyMedium?.copyWith(color: onHero),
                           ),
                         ],
@@ -214,18 +212,18 @@ class _HomeBody extends StatelessWidget {
               if (!hasAccounts)
                 EmptyState(
                   art: PerchArt.emptyNest,
-                  title: AppStrings.accountsEmptyTitle,
-                  message: AppStrings.accountsEmptyMessage,
+                  title: l10n.accountsEmptyTitle,
+                  message: l10n.accountsEmptyMessage,
                   action: PrimaryButton(
                     onPressed: () => _addAccount(context),
                     icon: const Icon(Icons.add),
-                    child: const Text(AppStrings.addAccount),
+                    child: Text(l10n.addAccount),
                   ),
                 )
               else ...[
                 SectionHeader(
-                  AppStrings.homeAccounts,
-                  actionLabel: AppStrings.seeAll,
+                  l10n.homeAccounts,
+                  actionLabel: l10n.seeAll,
                   onAction: () => _openAccounts(context),
                 ),
                 for (final entry in summary.accounts.take(_maxRows))
@@ -240,21 +238,21 @@ class _HomeBody extends StatelessWidget {
                     background: scheme.surfaceContainerHighest,
                     foreground: scheme.onSurfaceVariant,
                   ),
-                  title: AppStrings.addAccount,
+                  title: l10n.addAccount,
                   onTap: () => _addAccount(context),
                 ),
                 // Only shown when recurring entries are due.
                 if (summary.dueRecurring.isNotEmpty) ...[
-                  const SectionHeader(AppStrings.dueSection),
+                  SectionHeader(l10n.dueSection),
                   for (final rule in summary.dueRecurring)
                     _DueRecurringRow(
                       rule: rule,
                       account: state.accountsById[rule.accountId],
                     ),
                 ],
-                const SectionHeader(AppStrings.homeThisMonth),
+                SectionHeader(l10n.homeThisMonth),
                 LedgerRow(
-                  title: AppStrings.activityIncome,
+                  title: l10n.activityIncome,
                   trailing: MoneyText(
                     summary.monthIncomeBaseMinor,
                     baseCurrency,
@@ -262,7 +260,7 @@ class _HomeBody extends StatelessWidget {
                   ),
                 ),
                 LedgerRow(
-                  title: AppStrings.activityExpenses,
+                  title: l10n.activityExpenses,
                   trailing: MoneyText(
                     summary.monthExpenseBaseMinor,
                     baseCurrency,
@@ -271,12 +269,12 @@ class _HomeBody extends StatelessWidget {
                 ),
                 if (state.hasBudgets)
                   LedgerRow(
-                    title: AppStrings.homeBudgetsLeft,
+                    title: l10n.homeBudgetsLeft,
                     onTap: onOpenBudgets,
                     trailing: state.budgetsLeftMinor >= 0
                         ? MoneyText(state.budgetsLeftMinor, baseCurrency)
                         : _OverText(
-                            AppStrings.budgetOver(
+                            l10n.budgetOver(
                               formatMoneyIn(
                                 context,
                                 -state.budgetsLeftMinor,
@@ -286,17 +284,17 @@ class _HomeBody extends StatelessWidget {
                           ),
                   ),
                 SectionHeader(
-                  AppStrings.homeRecent,
+                  l10n.homeRecent,
                   actionLabel: summary.recentTransactions.isEmpty
                       ? null
-                      : AppStrings.seeAll,
+                      : l10n.seeAll,
                   onAction: onOpenActivity,
                 ),
                 if (summary.recentTransactions.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: margin),
                     child: Text(
-                      AppStrings.homeNoRecent,
+                      l10n.homeNoRecent,
                       style: text.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -380,6 +378,7 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final rule = widget.rule;
@@ -401,7 +400,7 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
       title: rule.description,
       meta: [
         if (account != null) account.name,
-        Dates.shortDate(rule.nextDueDate),
+        Dates.shortDate(context, rule.nextDueDate),
       ].join(' · '),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -424,7 +423,7 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
                 ),
               if (foreign)
                 Text(
-                  AppStrings.foreignPriceReferenceTag,
+                  l10n.foreignPriceReferenceTag,
                   style: text.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -435,13 +434,13 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
           ...[
             IconButton(
               icon: const Icon(Icons.close),
-              tooltip: AppStrings.skipAction,
+              tooltip: l10n.skipAction,
               // Busy: both actions rest disabled (no spinners).
               onPressed: _busy ? null : () => _act(confirm: false),
             ),
             IconButton(
               icon: Icon(Icons.check, color: _busy ? null : scheme.primary),
-              tooltip: AppStrings.confirmAction,
+              tooltip: l10n.confirmAction,
               onPressed: _busy ? null : () => _act(confirm: true),
             ),
           ],
@@ -451,6 +450,7 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
   }
 
   Future<void> _act({required bool confirm}) async {
+    final l10n = context.l10n;
     final rule = widget.rule;
     int? amountOverride;
     // Foreign-priced rules never post the stale stored amount blind: the
@@ -470,18 +470,16 @@ class _DueRecurringRowState extends State<_DueRecurringRow> {
     final activity = context.read<ActivityCubit>();
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
-    final error = confirm
+    final failure = confirm
         ? await cubit.confirmRecurring(rule.id!, amountMinor: amountOverride)
         : await cubit.skipRecurring(rule.id!);
-    if (confirm && error == null) await activity.refresh();
+    if (confirm && failure == null) await activity.refresh();
     if (mounted) setState(() => _busy = false);
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          error ??
-              (confirm
-                  ? AppStrings.confirmedMessage
-                  : AppStrings.skippedMessage),
+          failure?.localize(l10n) ??
+              (confirm ? l10n.confirmedMessage : l10n.skippedMessage),
         ),
       ),
     );
@@ -567,6 +565,7 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final rule = widget.rule;
@@ -587,7 +586,7 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppStrings.foreignConfirmTitle,
+              l10n.foreignConfirmTitle,
               style: text.labelLarge?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -595,7 +594,7 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
             Text(rule.description, style: text.titleLarge),
             const SizedBox(height: 16),
             Text(
-              AppStrings.foreignConfirmMessage(reference),
+              l10n.foreignConfirmMessage(reference),
               style: text.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -608,7 +607,7 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: AppStrings.amountLabel,
+                labelText: l10n.amountLabel,
                 prefixText: '${Money.symbol(widget.account.currency)} ',
                 error: FieldError.of(_error),
               ),
@@ -616,8 +615,8 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
             const SizedBox(height: 6),
             Text(
               widget.rateMissing
-                  ? AppStrings.foreignConfirmRateMissing
-                  : AppStrings.foreignConfirmEstimateNote,
+                  ? l10n.foreignConfirmRateMissing
+                  : l10n.foreignConfirmEstimateNote,
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 24),
@@ -626,14 +625,14 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(AppStrings.cancel),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
                     onPressed: _submit,
-                    child: const Text(AppStrings.confirmAction),
+                    child: Text(l10n.confirmAction),
                   ),
                 ),
               ],
@@ -647,7 +646,7 @@ class _ForeignConfirmSheetState extends State<_ForeignConfirmSheet> {
   void _submit() {
     final amount = Money.parse(_amount.text);
     if (amount == null || amount <= 0) {
-      setState(() => _error = AppStrings.amountInvalid);
+      setState(() => _error = context.l10n.amountInvalid);
       return;
     }
     Navigator.of(context).pop(amount);

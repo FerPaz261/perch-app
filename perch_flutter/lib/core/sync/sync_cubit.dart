@@ -26,13 +26,13 @@ final class SyncRunning extends SyncState {
 }
 
 final class SyncFailed extends SyncState {
-  const SyncFailed(this.message, {this.lastSyncedAt});
+  const SyncFailed(this.failure, {this.lastSyncedAt});
 
-  final String message;
+  final Failure failure;
   final DateTime? lastSyncedAt;
 
   @override
-  List<Object?> get props => [message, lastSyncedAt];
+  List<Object?> get props => [failure, lastSyncedAt];
 }
 
 /// A sync call came back 401/403: the signed-in account no longer exists or
@@ -85,9 +85,7 @@ class SyncCubit extends Cubit<SyncState> {
         emit(SyncAccountGone(lastSyncedAt: _service.lastSyncedAt));
         return;
       }
-      emit(
-        SyncFailed(failure.message, lastSyncedAt: _service.lastSyncedAt),
-      );
+      emit(SyncFailed(failure, lastSyncedAt: _service.lastSyncedAt));
     }
   }
 }

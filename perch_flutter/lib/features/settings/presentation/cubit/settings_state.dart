@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class SettingsState extends Equatable {
   const SettingsState();
 
@@ -32,10 +34,10 @@ final class SettingsLoaded extends SettingsState {
 }
 
 final class SettingsError extends SettingsState {
-  const SettingsError(this.message);
+  const SettingsError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

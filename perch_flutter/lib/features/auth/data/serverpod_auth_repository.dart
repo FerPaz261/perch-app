@@ -11,7 +11,6 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
         EmailAccountRequestExceptionReason;
 
 import '../../../core/errors/failures.dart';
-import '../../../core/strings/app_strings.dart';
 import '../domain/auth_repository.dart';
 
 /// [AuthRepository] against the server's `emailIdp` endpoint. Unlike the
@@ -105,38 +104,38 @@ class ServerpodAuthRepository implements AuthRepository {
 /// is registered), so that case points to logging in. Only registration
 /// throws [EmailAccountRequestException], so it gets its own wording.
 Failure _failureFrom(Object error) {
-  String? message = switch (error) {
+  final code = switch (error) {
     EmailAccountLoginException(:final reason) => switch (reason) {
       EmailAccountLoginExceptionReason.invalidCredentials =>
-        AppStrings.authWrongCredentials,
+        AuthErrorCode.wrongCredentials,
       EmailAccountLoginExceptionReason.tooManyAttempts =>
-        AppStrings.authTooManyAttempts,
+        AuthErrorCode.tooManyAttempts,
       _ => null,
     },
     EmailAccountRequestException(:final reason) => switch (reason) {
       EmailAccountRequestExceptionReason.invalid =>
-        AppStrings.createAccountCodeWrong,
-      EmailAccountRequestExceptionReason.expired => AppStrings.authCodeExpired,
+        AuthErrorCode.createAccountCodeWrong,
+      EmailAccountRequestExceptionReason.expired => AuthErrorCode.codeExpired,
       EmailAccountRequestExceptionReason.policyViolation =>
-        AppStrings.authPasswordRejected,
+        AuthErrorCode.passwordRejected,
       EmailAccountRequestExceptionReason.tooManyAttempts =>
-        AppStrings.authTooManyAttempts,
+        AuthErrorCode.tooManyAttempts,
       _ => null,
     },
     EmailAccountPasswordResetException(:final reason) => switch (reason) {
       EmailAccountPasswordResetExceptionReason.invalid =>
-        AppStrings.authCodeWrong,
+        AuthErrorCode.codeWrong,
       EmailAccountPasswordResetExceptionReason.expired =>
-        AppStrings.authCodeExpired,
+        AuthErrorCode.codeExpired,
       EmailAccountPasswordResetExceptionReason.policyViolation =>
-        AppStrings.authPasswordRejected,
+        AuthErrorCode.passwordRejected,
       EmailAccountPasswordResetExceptionReason.tooManyAttempts =>
-        AppStrings.authTooManyAttempts,
+        AuthErrorCode.tooManyAttempts,
       _ => null,
     },
     _ => null,
   };
-  if (message != null) return ValidationFailure(message);
+  if (code != null) return AuthValidationFailure(code);
   if (error is ServerpodClientNetworkException) return const NetworkFailure();
   return failureFrom(error);
 }

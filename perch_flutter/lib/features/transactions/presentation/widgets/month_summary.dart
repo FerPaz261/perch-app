@@ -6,7 +6,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../../core/strings/app_strings.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/summary_strip.dart';
 import '../cubit/activity_state.dart';
@@ -20,10 +20,11 @@ class MonthSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SummaryStrip(
       items: [
         SummaryItem(
-          AppStrings.activityIncome,
+          l10n.activityIncome,
           MoneyText(
             state.activity.incomeBaseMinor,
             state.baseCurrency,
@@ -31,7 +32,7 @@ class MonthSummary extends StatelessWidget {
           ),
         ),
         SummaryItem(
-          AppStrings.activityExpenses,
+          l10n.activityExpenses,
           MoneyText(
             state.activity.expenseBaseMinor,
             state.baseCurrency,
@@ -39,7 +40,7 @@ class MonthSummary extends StatelessWidget {
           ),
         ),
         SummaryItem(
-          AppStrings.activityNet,
+          l10n.activityNet,
           MoneyText(state.netBaseMinor, state.baseCurrency, signed: true),
         ),
       ],

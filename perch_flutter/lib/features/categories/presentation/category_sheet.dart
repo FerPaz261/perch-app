@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/adaptive_sheet.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -74,11 +74,12 @@ class _CategoryFormState extends State<_CategoryForm> {
     return BlocConsumer<CategoryFormCubit, CategoryFormState>(
       listenWhen: (a, b) => a.outcome != b.outcome && b.outcome != null,
       listener: (context, state) {
+        final l10n = context.l10n;
         final message = switch (state.outcome!) {
-          CategoryOutcome.saved => AppStrings.categorySaved,
-          CategoryOutcome.archived => AppStrings.categoryArchived,
-          CategoryOutcome.deleted => AppStrings.categoryDeleted,
-          CategoryOutcome.merged => AppStrings.categoryMerged(
+          CategoryOutcome.saved => l10n.categorySaved,
+          CategoryOutcome.archived => l10n.categoryArchived,
+          CategoryOutcome.deleted => l10n.categoryDeleted,
+          CategoryOutcome.merged => l10n.categoryMerged(
             state.result?.name ?? '',
           ),
         };
@@ -97,10 +98,11 @@ class _CategoryFormState extends State<_CategoryForm> {
   }
 
   Widget _form(BuildContext context, CategoryFormState state) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final existing = widget.existing;
-    final nameError = _localNameError ?? state.nameError;
+    final nameError = _localNameError ?? state.nameError?.localize(l10n);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -116,9 +118,7 @@ class _CategoryFormState extends State<_CategoryForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                _isNew
-                    ? AppStrings.newCategoryTitle
-                    : AppStrings.editCategoryTitle,
+                _isNew ? l10n.newCategoryTitle : l10n.editCategoryTitle,
                 style: text.titleMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -126,14 +126,14 @@ class _CategoryFormState extends State<_CategoryForm> {
               const SizedBox(height: PerchSpace.md),
               if (_isNew) ...[
                 SegmentedButton<CategoryKind>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: CategoryKind.expense,
-                      label: Text(AppStrings.categoryKindExpense),
+                      label: Text(l10n.categoryKindExpense),
                     ),
                     ButtonSegment(
                       value: CategoryKind.income,
-                      label: Text(AppStrings.categoryKindIncome),
+                      label: Text(l10n.categoryKindIncome),
                     ),
                   ],
                   selected: {_kind},
@@ -154,13 +154,13 @@ class _CategoryFormState extends State<_CategoryForm> {
                 },
                 onSubmitted: (_) => _save(context),
                 decoration: InputDecoration(
-                  labelText: AppStrings.categoryNameLabel,
+                  labelText: l10n.categoryNameLabel,
                   error: FieldError.of(nameError),
                 ),
               ),
               const SizedBox(height: PerchSpace.lg),
               Text(
-                AppStrings.categoryIconLabel,
+                l10n.categoryIconLabel,
                 style: text.labelLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -172,13 +172,13 @@ class _CategoryFormState extends State<_CategoryForm> {
               ),
               if (state.problem != null) ...[
                 const SizedBox(height: PerchSpace.lg),
-                FormProblem(state.problem!),
+                FormProblem(state.problem!.localize(l10n)),
               ],
               const SizedBox(height: PerchSpace.xl),
               PrimaryButton(
                 expand: true,
                 onPressed: state.busy ? null : () => _save(context),
-                child: const Text(AppStrings.saveCategory),
+                child: Text(l10n.saveCategory),
               ),
               if (existing != null && state.usage != null) ...[
                 const SizedBox(height: PerchSpace.sm),
@@ -197,6 +197,7 @@ class _CategoryFormState extends State<_CategoryForm> {
     CategoryFormState state,
     Category existing,
   ) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final cubit = context.read<CategoryFormCubit>();
     final destructive = TextButton.styleFrom(foregroundColor: scheme.error);
@@ -211,32 +212,32 @@ class _CategoryFormState extends State<_CategoryForm> {
                   name: _name.text,
                   iconId: _iconId,
                 ),
-          child: const Text(AppStrings.unarchiveCategoryAction),
+          child: Text(l10n.unarchiveCategoryAction),
         )
       else if (state.inUse)
         TextButton(
           style: destructive,
           onPressed: busy ? null : () => _confirmArchive(context, state),
-          child: const Text(AppStrings.archiveCategoryAction),
+          child: Text(l10n.archiveCategoryAction),
         ),
       if (state.inUse)
         TextButton(
           style: destructive,
           onPressed: busy ? null : () => _merge(context, state),
-          child: const Text(AppStrings.mergeCategoryAction),
+          child: Text(l10n.mergeCategoryAction),
         )
       else
         TextButton(
           style: destructive,
           onPressed: busy ? null : () => _confirmDelete(context, state),
-          child: const Text(AppStrings.deleteCategoryAction),
+          child: Text(l10n.deleteCategoryAction),
         ),
     ];
   }
 
   void _save(BuildContext context) {
     if (_name.text.trim().isEmpty) {
-      setState(() => _localNameError = AppStrings.categoryNameRequired);
+      setState(() => _localNameError = context.l10n.categoryNameRequired);
       return;
     }
     context.read<CategoryFormCubit>().save(
@@ -252,14 +253,15 @@ class _CategoryFormState extends State<_CategoryForm> {
     BuildContext context,
     CategoryFormState state,
   ) async {
+    final l10n = context.l10n;
     final cubit = context.read<CategoryFormCubit>();
     final confirmed = await _confirm(
       context,
-      title: AppStrings.archiveCategoryTitle(_displayName),
+      title: l10n.archiveCategoryTitle(_displayName),
       message:
-          AppStrings.archiveCategoryMessage +
-          (state.usage!.hasBudget ? AppStrings.categoryBudgetEnds : ''),
-      action: AppStrings.archiveCategoryAction,
+          l10n.archiveCategoryMessage +
+          (state.usage!.hasBudget ? l10n.categoryBudgetEnds : ''),
+      action: l10n.archiveCategoryAction,
     );
     if (confirmed) {
       await cubit.setArchived(
@@ -274,29 +276,31 @@ class _CategoryFormState extends State<_CategoryForm> {
     BuildContext context,
     CategoryFormState state,
   ) async {
+    final l10n = context.l10n;
     final cubit = context.read<CategoryFormCubit>();
     final confirmed = await _confirm(
       context,
-      title: AppStrings.deleteCategoryTitle(_displayName),
+      title: l10n.deleteCategoryTitle(_displayName),
       message:
-          AppStrings.deleteCategoryMessage +
-          (state.usage!.hasBudget ? AppStrings.categoryBudgetEnds : ''),
-      action: AppStrings.deleteCategoryAction,
+          l10n.deleteCategoryMessage +
+          (state.usage!.hasBudget ? l10n.categoryBudgetEnds : ''),
+      action: l10n.deleteCategoryAction,
     );
     if (confirmed) await cubit.delete();
   }
 
   Future<void> _merge(BuildContext context, CategoryFormState state) async {
+    final l10n = context.l10n;
     final cubit = context.read<CategoryFormCubit>();
     final target = await showDialog<Category>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: Text(AppStrings.mergePickTitle(_displayName)),
+        title: Text(l10n.mergePickTitle(_displayName)),
         children: [
           if (state.mergeTargets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: PerchSpace.xl),
-              child: Text(AppStrings.mergeNoTargets),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: PerchSpace.xl),
+              child: Text(l10n.mergeNoTargets),
             ),
           for (final c in state.mergeTargets)
             ListTile(
@@ -314,15 +318,15 @@ class _CategoryFormState extends State<_CategoryForm> {
     final usage = state.usage!;
     final confirmed = await _confirm(
       context,
-      title: AppStrings.mergeConfirmTitle(_displayName, target.name),
-      message: AppStrings.mergeConfirmMessage(
+      title: l10n.mergeConfirmTitle(_displayName, target.name),
+      message: l10n.mergeConfirmMessage(
         _displayName,
         target.name,
         usage.entryCount,
         usage.ruleCount,
         usage.hasBudget,
       ),
-      action: AppStrings.mergeCategoriesConfirm,
+      action: l10n.mergeCategoriesConfirm,
     );
     if (confirmed) await cubit.merge(target);
   }
@@ -334,6 +338,7 @@ class _CategoryFormState extends State<_CategoryForm> {
     required String message,
     required String action,
   }) async {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -343,7 +348,7 @@ class _CategoryFormState extends State<_CategoryForm> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -384,7 +389,7 @@ class _IconGrid extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: id == selected,
-              label: AppStrings.categoryIconOption(i + 1, ids.length),
+              label: context.l10n.categoryIconOption(i + 1, ids.length),
               child: IconButton(
                 onPressed: () => onSelected(id),
                 isSelected: id == selected,

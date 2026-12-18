@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -43,40 +43,41 @@ class _RulesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<RulesCubit>();
     final state = cubit.state;
 
     return Scaffold(
       appBar: AppBar(
         bottom: const ScrollHairline(),
-        title: const Text(AppStrings.recurringTitle),
+        title: Text(l10n.recurringTitle),
       ),
       floatingActionButton: state is RulesLoaded && state.rules.isNotEmpty
           ? FloatingActionButton.extended(
               onPressed: () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text(AppStrings.addRule),
+              label: Text(l10n.addRule),
             )
           : null,
       body: switch (state) {
         RulesLoading() => const PageSkeleton(),
-        RulesError(:final message) => EmptyState(
+        RulesError(:final failure) => EmptyState(
           icon: Icons.cloud_off_outlined,
-          title: AppStrings.bootstrapErrorTitle,
-          message: message,
+          title: l10n.bootstrapErrorTitle,
+          message: failure.localize(l10n),
           action: OutlinedButton(
             onPressed: cubit.load,
-            child: const Text(AppStrings.retry),
+            child: Text(l10n.retry),
           ),
         ),
         RulesLoaded(rules: []) => EmptyState(
           art: PerchArt.leafRing,
-          title: AppStrings.recurringEmptyTitle,
-          message: AppStrings.recurringEmptyMessage,
+          title: l10n.recurringEmptyTitle,
+          message: l10n.recurringEmptyMessage,
           action: FilledButton.icon(
             onPressed: () => _openForm(context),
             icon: const Icon(Icons.add),
-            label: const Text(AppStrings.addRule),
+            label: Text(l10n.addRule),
           ),
         ),
         final RulesLoaded loaded => RefreshIndicator(
@@ -128,18 +129,19 @@ class _RuleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final frequency = switch (rule.frequency) {
-      RecurrenceFrequency.weekly => AppStrings.frequencyWeekly,
-      RecurrenceFrequency.biweekly => AppStrings.frequencyBiweekly,
-      RecurrenceFrequency.monthly => AppStrings.frequencyMonthly,
-      RecurrenceFrequency.yearly => AppStrings.frequencyYearly,
+      RecurrenceFrequency.weekly => l10n.frequencyWeekly,
+      RecurrenceFrequency.biweekly => l10n.frequencyBiweekly,
+      RecurrenceFrequency.monthly => l10n.frequencyMonthly,
+      RecurrenceFrequency.yearly => l10n.frequencyYearly,
     };
     final parts = [
       frequency,
-      AppStrings.nextDueOn(Dates.shortDate(rule.nextDueDate)),
-      if (rule.autoPost) AppStrings.autoPostLabel,
-      if (!rule.active) AppStrings.pausedLabel,
+      l10n.nextDueOn(Dates.shortDate(context, rule.nextDueDate)),
+      if (rule.autoPost) l10n.autoPostLabel,
+      if (!rule.active) l10n.pausedLabel,
     ];
 
     final income = rule.type == TransactionType.income;

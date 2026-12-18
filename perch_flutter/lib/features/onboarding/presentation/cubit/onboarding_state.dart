@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 /// Currencies offered during first-run onboarding. HNL is the recommended
 /// default per Perch's positioning (Honduras-first, USD editable later).
 enum OnboardingCurrency {
@@ -65,11 +67,11 @@ final class OnboardingError extends OnboardingState {
   const OnboardingError({
     required super.displayName,
     required super.currency,
-    required this.message,
+    required this.failure,
   });
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, failure];
 }

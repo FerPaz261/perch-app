@@ -1,0 +1,755 @@
+{
+  "@@locale": "en",
+  "appName": "Perch",
+
+  "navHome": "Home",
+  "navActivity": "Activity",
+  "navBudgets": "Budgets",
+  "navPlans": "Plans",
+  "navStats": "Stats",
+  "navAccounts": "Accounts",
+  "navSettings": "Settings",
+  "addTransaction": "Add transaction",
+  "addShort": "Add",
+  "menu": "Menu",
+  "menuOnDevice": "Your nest lives on this device",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+
+  "signInTitle": "Welcome back",
+  "signInSubtitle": "Log in to pick up your nest right where you left it.",
+  "backupSignInSubtitle": "Log in or create an account, then Perch moves this device's data into it.",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authLogIn": "Log in",
+  "authForgotPassword": "Forgot password?",
+  "authNoAccount": "New to Perch?",
+  "authCreateAccount": "Create an account",
+
+  "createAccountTitle": "Create an account",
+  "createAccountEmailIntro": "Start with your email. Perch sends a code to check it's yours.",
+  "createAccountPasswordIntro": "Last step: choose a password for your account.",
+  "createAccountFinish": "Create account",
+  "resetPasswordTitle": "Reset password",
+  "resetPasswordEmailIntro": "Enter your email and Perch sends a code to reset your password.",
+  "resetPasswordNewIntro": "Choose a new password.",
+  "resetPasswordFinish": "Save password",
+  "authSendCode": "Send code",
+  "authCodeIntro": "Enter the code sent to {email}. It works for a few minutes.",
+  "@authCodeIntro": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "authCode": "Code",
+  "authCheckCode": "Check code",
+  "authSendNewCode": "Send a new code",
+  "authNewCodeSent": "New code sent.",
+  "authNewPassword": "New password",
+  "authPasswordRule": "At least 8 characters, no spaces at the start or end.",
+
+  "authEmailInvalid": "That doesn't look like an email. Check it and try again.",
+  "authPasswordMissing": "Enter your password.",
+  "authPasswordTooWeak": "Use at least 8 characters, with no spaces at the start or end.",
+  "authCodeMissing": "Enter the code.",
+  "authWrongCredentials": "Wrong email or password. Check them and try again.",
+  "authTooManyAttempts": "Too many tries. Wait a few minutes and try again.",
+  "authCodeWrong": "That code didn't work. Check it and try again.",
+  "createAccountCodeWrong": "That code didn't work. Check it, or log in if you already have an account.",
+  "authCodeExpired": "That code expired. Send a new one and try again.",
+  "authPasswordRejected": "That password can't be used. Choose another and try again.",
+
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutMessage": "Your nest is safely backed up — sign back in any time to pick up where you left off. Choose what happens to the copy on this device.",
+  "signOutKeepData": "Keep data on this device",
+  "signOutClearData": "Sign out & clear this device",
+  "signOutClearedDone": "Signed out and this device was cleared.",
+
+  "accountGoneTitle": "This account isn't available anymore",
+  "accountGoneMessage": "The account signed in on this device was deleted or blocked. Your data is still here on this device — export a backup before it's cleared, or start fresh without it.",
+  "accountGoneExportFirst": "Export a backup",
+  "accountGoneSkipExport": "Clear without exporting",
+
+  "deleteConfirmWord": "DELETE",
+  "deleteMyAccountAction": "Delete my information from the server",
+  "deleteMyAccountTitle": "Delete my account?",
+  "deleteMyAccountMessage": "This permanently deletes your account and everything in it — every account, transaction, budget, and plan. There's no undo.",
+  "deleteConfirmLabel": "Type {word} to confirm",
+  "@deleteConfirmLabel": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "deleteMyAccountExportFirst": "Export a backup, then delete",
+  "deleteMyAccountSkipExport": "Delete without exporting",
+  "deleteMyAccountDone": "Your account has been deleted.",
+
+  "clearDeviceAction": "Start over",
+  "clearDeviceTitle": "Start over on this device?",
+  "clearDeviceMessage": "This clears everything on this device — every account, transaction, budget, and plan. There's no undo, and nothing is backed up anywhere unless you export first.",
+  "clearDeviceExportFirst": "Export a backup, then clear",
+  "clearDeviceSkipExport": "Clear without exporting",
+  "clearDeviceDone": "This device has been reset.",
+
+  "welcomeTitle": "Welcome to Perch",
+  "welcomeSubtitle": "Your money, at home on this device. No account needed, everything lives here until you decide to back it up.",
+  "welcomeStartOnDevice": "Start on this device",
+  "welcomeSignIn": "I have an account",
+
+  "backupSection": "Back up & sync",
+  "backupGuestPitch": "Perch works fully on this device. Create an account to keep a copy safe and use your nest on other devices.",
+  "backupStart": "Back up this device",
+  "backupAdoptTitle": "Move your data into this account?",
+  "backupAdoptMessage": "Everything you've tracked on this device will be uploaded to your account, and this device will stay in sync from now on.",
+  "backupAdoptConfirm": "Move my data",
+  "backupSyncNow": "Sync now",
+  "backupSynced": "Backed up & syncing",
+  "backupNeverSynced": "Not synced yet",
+  "backupLastSynced": "Last synced {when}",
+  "@backupLastSynced": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "backupPending": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@backupPending": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "backupUpToDate": "Everything is backed up",
+  "syncSignedOutKeepCopy": "Signed out. Your data stays on this device.",
+
+  "dataSection": "Export & import",
+  "exportData": "Export to JSON",
+  "exportDataHint": "Save a copy of everything in one file.",
+  "importData": "Import from JSON",
+  "importDataHint": "Adds everything in a Perch export as new entries, never touches what you have.",
+  "importConfirmTitle": "Import this file?",
+  "importConfirmMessage": "Everything in the file is added to your nest as new entries, nothing you already have is changed or deleted. Importing the same file twice adds it twice.",
+  "importAction": "Import",
+  "exportDone": "Export saved.",
+  "importInvalidFile": "That file doesn't look like a Perch export.",
+  "importSummaryAdded": "{count, plural, =1{1 entry added.} other{{count} entries added.}}",
+  "@importSummaryAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importSummaryWithSkipped": "{imported, plural, =1{1 entry added} other{{imported} entries added}}; {skipped, plural, =1{1 couldn't come along} other{{skipped} couldn't come along}}.",
+  "@importSummaryWithSkipped": {
+    "placeholders": {
+      "imported": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  },
+
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+
+  "bootstrapErrorTitle": "We couldn't load your settings",
+
+  "onboardingNameTitle": "What should we call you?",
+  "onboardingNameSubtitle": "We'll use this to greet you around Perch.",
+  "onboardingNameHint": "Your name",
+  "onboardingNameRequired": "Tell us what to call you first.",
+  "onboardingCurrencyTitle": "Which currency is home base?",
+  "onboardingCurrencySubtitle": "Totals across every account convert into this currency. You can add and edit the USD rate later in Settings.",
+  "onboardingCurrencyHnl": "HNL (Lempira)",
+  "onboardingCurrencyHnlHint": "Recommended",
+  "onboardingCurrencyUsd": "USD (Dollar)",
+  "onboardingBack": "Back",
+  "onboardingContinue": "Continue",
+  "onboardingStart": "Start my nest",
+  "onboardingImportInstead": "Have a backup? Import it instead",
+  "onboardingImportIncomplete": "Imported, but that file didn't include your profile — finish setting up below.",
+
+  "errorNetwork": "Couldn't reach the server. Check your connection and try again.",
+  "errorServer": "Something went wrong on our side. Please try again.",
+  "errorAuth": "Your session expired. Please sign in again.",
+  "errorUnexpected": "Something unexpected happened. Try again.",
+
+  "loading": "Loading",
+  "ofTotal": "of {total}",
+  "@ofTotal": {
+    "placeholders": {
+      "total": { "type": "String" }
+    }
+  },
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "retry": "Try again",
+  "done": "Done",
+  "edit": "Edit",
+
+  "today": "Today",
+  "yesterday": "Yesterday",
+
+  "typeExpense": "Expense",
+  "typeIncome": "Income",
+  "typeTransfer": "Transfer",
+
+  "activityIncome": "Income",
+  "activityExpenses": "Expenses",
+  "activityNet": "Net",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "backToThisMonth": "Back to this month",
+  "searchNotes": "Search notes",
+  "clearSearch": "Clear search",
+  "filterAllAccounts": "All accounts",
+  "filterAllCategories": "All categories",
+  "filterAllTypes": "All types",
+  "clearFilters": "Clear filters",
+  "activityEmptyTitle": "A fresh month",
+  "activityEmptyMessage": "Nothing recorded yet. Add your first entry and Perch will keep the running story.",
+  "activityFilteredEmptyTitle": "No matches this month",
+  "activityFilteredEmptyMessage": "Nothing fits those filters, try clearing one or two.",
+
+  "newEntryTitle": "New entry",
+  "editEntryTitle": "Edit entry",
+  "amountLabel": "Amount",
+  "amountHint": "0.00",
+  "amountInvalid": "Enter an amount greater than zero.",
+  "accountLabel": "Account",
+  "fromAccountLabel": "From",
+  "toAccountLabel": "To",
+  "receivedInLabel": "Received in {currency}",
+  "@receivedInLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "receivedInvalid": "Enter the amount that arrived.",
+  "conversionRateNote": "Different currencies, tell Perch how much {to} arrived for the {from} you sent.",
+  "@conversionRateNote": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "categoryLabel": "Category",
+  "dateLabel": "Date",
+  "pickDate": "Pick a date",
+  "noteLabel": "Note",
+  "noteHint": "Add a note (optional)",
+  "saveEntry": "Save entry",
+  "entrySaved": "Entry saved.",
+  "entryDeleted": "Entry deleted.",
+  "deleteEntryTitle": "Delete this entry?",
+  "deleteEntryAction": "Delete entry",
+  "deleteEntryMessage": "It will leave your balances and totals. This can't be undone.",
+  "needAccountTitle": "Add an account first",
+  "needAccountMessage": "Entries live in an account. Create your first one to start recording.",
+  "transferNeedsTwoAccounts": "Transfers move money between two accounts, add another account first.",
+
+  "homeNetWorth": "Everything you have",
+  "homeNetThisMonth": "this month",
+  "homeBudgetsLeft": "Budgets left",
+  "homeThisMonth": "This month",
+  "homeAccounts": "Accounts",
+  "homeRecent": "Recent entries",
+  "seeAll": "See all",
+  "homeNoRecent": "Your latest entries will perch here once you add a few.",
+
+  "accountsTitle": "Accounts",
+  "acrossAllAccounts": "Across all accounts",
+  "addAccount": "Add account",
+  "accountsPickTitle": "Pick an account",
+  "accountsPickMessage": "Its balance and entries show up here.",
+  "newAccountTitle": "New account",
+  "editAccountTitle": "Edit account",
+  "accountNameLabel": "Name",
+  "accountNameHint": "e.g. BAC checking",
+  "accountNameRequired": "Give the account a name.",
+  "accountTypeLabel": "Type",
+  "accountTypeChecking": "Checking",
+  "accountTypeSavings": "Savings",
+  "accountTypeCash": "Cash",
+  "accountTypeCard": "Card",
+  "accountCurrencyLabel": "Currency",
+  "accountCurrencyLocked": "The currency is set when an account is created.",
+  "openingBalanceLabel": "Opening balance",
+  "openingDateLabel": "As of",
+  "openingBalanceHelp": "The balance this account starts from, no history needed.",
+  "openingBalanceInvalid": "Enter the starting balance.",
+  "accountIconLabel": "Icon",
+  "accountColorLabel": "Color",
+  "archivedLabel": "Archived",
+  "archiveHelp": "Archived accounts keep their history and stay in your net worth, but step out of the way.",
+  "archivedSection": "Archived",
+  "accountSaved": "Account saved.",
+  "accountDeleted": "Account deleted.",
+  "deleteAccountTitle": "Delete this account?",
+  "deleteAccountAction": "Delete account",
+  "saveAccount": "Save account",
+  "deleteAccountMessage": "Its entries go with it; transfers other accounts received stay put. If you might come back to it, archive it instead.",
+  "accountsEmptyTitle": "Your nest starts here",
+  "accountsEmptyMessage": "Add each place your money lives, bank, savings, cash, with the balance it holds today.",
+  "startedAt": "Started at {amount} on {date}",
+  "@startedAt": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+
+  "budgetsTitle": "Budgets",
+  "budgetsLeftToSpend": "Left to spend",
+  "budgetsLeftToSpendIn": "Left to spend in {month}",
+  "@budgetsLeftToSpendIn": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "daysToGo": "{days, plural, =1{last day of the month} other{{days} days to go}}",
+  "@daysToGo": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "saveBudget": "Save budget",
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "budgetOver": "{amount} over",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "budgetSpentOf": "{spent} of {budget}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": { "type": "String" },
+      "budget": { "type": "String" }
+    }
+  },
+  "budgetsNotBudgeted": "Not budgeted yet",
+  "budgetsEmptyTitle": "Give your months a shape",
+  "budgetsEmptyMessage": "Set a monthly amount for a category and Perch will show how much room is left, no scolding, just the number.",
+  "setBudget": "Set budget",
+  "editBudget": "Edit budget",
+  "budgetAmountLabel": "Monthly amount",
+  "budgetAmountInvalid": "Enter an amount above zero.",
+  "removeBudget": "Remove budget",
+  "budgetSaved": "Budget saved.",
+  "budgetRemoved": "Budget removed.",
+  "spentThisMonth": "{amount} spent this month",
+  "@spentThisMonth": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+
+  "plansTitle": "Plans",
+  "plansEmptyTitle": "Dream a little",
+  "plansEmptyMessage": "Create a plan: a trip, a laptop, a rainy-day fund, and watch it fill up bit by bit.",
+  "addPlan": "New plan",
+  "newPlanTitle": "New plan",
+  "editPlanTitle": "Edit plan",
+  "planNameLabel": "Name",
+  "planNameHint": "e.g. December trip",
+  "planNameRequired": "Give the plan a name.",
+  "planTargetLabel": "Target amount",
+  "planTargetInvalid": "Set a target above zero.",
+  "planTargetDateLabel": "Target date (optional)",
+  "planClearTargetDate": "No target date",
+  "planIconLabel": "Icon",
+  "planNoteLabel": "Note",
+  "planArchiveHelp": "Archived plans keep their history but step out of the main list.",
+  "planSaved": "Plan saved.",
+  "planDeleted": "Plan deleted.",
+  "deletePlanTitle": "Delete this plan?",
+  "deletePlanAction": "Delete plan",
+  "savePlan": "Save plan",
+  "deletePlanMessage": "Its contribution history goes with it. If it might come back, archive it instead.",
+  "savedOfTarget": "{saved} of {target}",
+  "@savedOfTarget": {
+    "placeholders": {
+      "saved": { "type": "String" },
+      "target": { "type": "String" }
+    }
+  },
+  "planReached": "Reached. Nicely done.",
+  "plansSavedSoFar": "Saved across your plans",
+  "plansPickTitle": "Pick a plan",
+  "plansPickMessage": "Its progress and history show up here.",
+  "planToGo": "{amount} to go",
+  "@planToGo": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "planMonthlyPace": "{amount} a month reaches {month}",
+  "@planMonthlyPace": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "addContribution": "Add money",
+  "contributionSaved": "Added to the plan.",
+  "contributionDeleted": "Contribution removed.",
+  "deleteContributionTitle": "Remove this contribution?",
+  "deleteContributionAction": "Remove contribution",
+  "deleteContributionMessage": "It will leave the plan's progress.",
+  "contributionsHeader": "History",
+  "noContributions": "Nothing here yet, add the first bit.",
+
+  "settingsTitle": "Settings",
+  "profileSection": "Profile",
+  "saveProfile": "Save profile",
+  "saveRate": "Save rate",
+  "dangerZone": "Danger zone",
+  "currencyHnlLabel": "L · HNL",
+  "currencyUsdLabel": "$ · USD",
+  "displayNameLabel": "Name",
+  "baseCurrencyLabel": "Base currency",
+  "baseCurrencyHelp": "Totals everywhere convert into this currency.",
+  "settingsSaved": "Settings saved.",
+  "exchangeRateSection": "Exchange rate",
+  "ratePerUnit": "{base} per 1 {quote}",
+  "@ratePerUnit": {
+    "placeholders": {
+      "base": { "type": "String" },
+      "quote": { "type": "String" }
+    }
+  },
+  "exchangeRateHelp": "Used to convert between your currencies, set it to the rate you actually get.",
+  "rateSaved": "Rate saved.",
+  "rateInvalid": "Enter a rate above zero.",
+  "recurringSection": "Recurring",
+  "recurringManage": "Recurring entries",
+  "recurringManageHint": "Salary, rent, subscriptions",
+
+  "recurringTitle": "Recurring entries",
+  "recurringEmptyTitle": "Set it and forget it",
+  "recurringEmptyMessage": "Salary, rent, subscriptions, Perch can post them for you, or remind you when they're due.",
+  "addRule": "New recurring entry",
+  "newRuleTitle": "New recurring entry",
+  "editRuleTitle": "Edit recurring entry",
+  "ruleDescriptionLabel": "Description",
+  "ruleDescriptionHint": "e.g. Rent",
+  "ruleDescriptionRequired": "Give it a description.",
+  "frequencyLabel": "Repeats",
+  "frequencyWeekly": "Weekly",
+  "frequencyBiweekly": "Every 2 weeks",
+  "frequencyMonthly": "Monthly",
+  "frequencyYearly": "Yearly",
+  "nextDueLabel": "Next due",
+  "endDateLabel": "Ends (optional)",
+  "noEndDate": "No end date",
+  "foreignPriceLabel": "Priced in {currency}",
+  "@foreignPriceLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "foreignPriceHelp": "For subscriptions billed in {currency}, like Netflix. Perch reminds you when it's due and you confirm the exact amount charged that day, since the rate moves.",
+  "@foreignPriceHelp": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "foreignAmountLabel": "{currency} price",
+  "@foreignAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "autoPostLabel": "Post automatically",
+  "autoPostHelp": "Off means Perch asks you to confirm on the day.",
+  "autoPostForeignPriceHelp": "Not available here — the exact amount is confirmed by hand each time, since it's priced in another currency.",
+  "activeLabel": "Active",
+  "activeHelp": "Paused rules keep their place but stop posting.",
+  "ruleSaved": "Rule saved.",
+  "ruleDeleted": "Rule deleted.",
+  "deleteRuleTitle": "Delete this rule?",
+  "deleteRuleAction": "Delete rule",
+  "saveRule": "Save rule",
+  "deleteRuleMessage": "Entries it already posted stay in your history.",
+  "pausedLabel": "Paused",
+  "nextDueOn": "next {date}",
+  "@nextDueOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "statsInVsOut": "Six months of in and out",
+  "statsYouSpent": "You spent {amount}",
+  "@statsYouSpent": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "statsLessThan": "{amount} less than {month}. Nice.",
+  "@statsLessThan": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "statsMoreThan": "{amount} more than {month}.",
+  "@statsMoreThan": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "statsSameAs": "About the same as {month}.",
+  "@statsSameAs": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "statsWhereItWent": "Where it went",
+  "statsOther": "Other",
+  "statsNoSpending": "No spending recorded this month.",
+  "statsEmptyTitle": "Numbers need a little food",
+  "statsEmptyMessage": "Add some entries and the pictures will draw themselves.",
+
+  "dueSection": "Ready to confirm",
+  "confirmAction": "Confirm",
+  "skipAction": "Skip",
+  "confirmedMessage": "Posted to your ledger.",
+  "foreignConfirmTitle": "What's the damage?",
+  "foreignPriceReferenceTag": "reference",
+  "foreignConfirmMessage": "Reference price: {reference}. Type in what was actually charged.",
+  "@foreignConfirmMessage": {
+    "placeholders": {
+      "reference": { "type": "String" }
+    }
+  },
+  "foreignConfirmEstimateNote": "Estimated from today's exchange rate — adjust to match your bank.",
+  "foreignConfirmRateMissing": "No exchange rate set, so this starts empty — add one in Settings for an estimate next time.",
+  "skippedMessage": "Skipped this one.",
+
+  "webNoticeTitle": "Perch lives on your device",
+  "webNoticeBodyPrimary": "Perch keeps your money notes in a private nest right on your phone or computer, nothing sits in a browser tab. That's by design: your data works offline and stays yours.",
+  "webNoticeBodySecondary": "To start perching, open the app on your phone or desktop.",
+
+  "spokenPlus": "plus",
+  "spokenMinus": "minus",
+  "spokenHidden": "amount hidden",
+  "spokenCurrencyHnl": "lempiras",
+  "spokenCurrencyUsd": "dollars",
+
+  "themeModeTooltip": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "languageSection": "Language",
+  "languageTooltip": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+
+  "categoriesSection": "Categories",
+  "categoriesManage": "Your categories",
+  "categoriesManageHint": "Add, rename, reorder or tidy up what entries file under.",
+  "categoriesTitle": "Categories",
+  "expenseCategories": "Expense",
+  "incomeCategories": "Income",
+  "archivedCategories": "Archived",
+  "showArchived": "Show",
+  "hideArchived": "Hide",
+  "addCategory": "Add category",
+  "newCategoryChip": "New category",
+  "newCategoryTitle": "New category",
+  "editCategoryTitle": "Edit category",
+  "categoryNameLabel": "Name",
+  "categoryNameRequired": "Give the category a name.",
+  "categoryKindLabel": "Kind",
+  "categoryKindExpense": "Expense",
+  "categoryKindIncome": "Income",
+  "categoryIconLabel": "Icon",
+  "categoryIconOption": "Icon {n} of {of}",
+  "@categoryIconOption": {
+    "placeholders": {
+      "n": { "type": "int" },
+      "of": { "type": "int" }
+    }
+  },
+  "saveCategory": "Save category",
+  "reorderHandle": "Drag to reorder",
+  "noCategoriesOfKind": "None yet.",
+  "categoryArchivedMeta": "Archived",
+  "categoryUsageEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@categoryUsageEntries": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "categoryUsageRules": "{count, plural, =1{1 recurring rule} other{{count} recurring rules}}",
+  "@categoryUsageRules": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "categoryUsageAnd": "{entries} and {rules}",
+  "@categoryUsageAnd": {
+    "placeholders": {
+      "entries": { "type": "String" },
+      "rules": { "type": "String" }
+    }
+  },
+  "archiveCategoryAction": "Archive category",
+  "unarchiveCategoryAction": "Unarchive category",
+  "deleteCategoryAction": "Delete category",
+  "mergeCategoryAction": "Merge into another",
+  "mergeCategoriesConfirm": "Merge categories",
+  "archiveCategoryTitle": "Archive {name}?",
+  "@archiveCategoryTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "archiveCategoryMessage": "It leaves your pickers. Past entries keep the label, and you can unarchive it any time.",
+  "deleteCategoryTitle": "Delete {name}?",
+  "@deleteCategoryTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "deleteCategoryMessage": "Nothing uses it yet. This can't be undone.",
+  "categoryBudgetEnds": " Its budget ends too.",
+  "mergePickTitle": "Merge {name} into…",
+  "@mergePickTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "mergeNoTargets": "There is no other category of this kind to merge into.",
+  "mergeConfirmTitle": "Merge {from} into {into}?",
+  "@mergeConfirmTitle": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "into": { "type": "String" }
+    }
+  },
+  "mergeConfirmEverything": "Everything will move to {into}, then {from} is deleted.{budget} This can't be undone.",
+  "@mergeConfirmEverything": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "into": { "type": "String" },
+      "budget": { "type": "String" }
+    }
+  },
+  "mergeConfirmSingle": "{what} will move to {into}, then {from} is deleted.{budget} This can't be undone.",
+  "@mergeConfirmSingle": {
+    "placeholders": {
+      "what": { "type": "String" },
+      "from": { "type": "String" },
+      "into": { "type": "String" },
+      "budget": { "type": "String" }
+    }
+  },
+  "mergeConfirmMultiple": "{what} will move to {into}, then {from} is deleted.{budget} This can't be undone.",
+  "@mergeConfirmMultiple": {
+    "placeholders": {
+      "what": { "type": "String" },
+      "from": { "type": "String" },
+      "into": { "type": "String" },
+      "budget": { "type": "String" }
+    }
+  },
+  "mergeBudgetMoves": " {from}'s budget moves over too, unless {into} already has one.",
+  "@mergeBudgetMoves": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "into": { "type": "String" }
+    }
+  },
+  "categorySaved": "Category saved.",
+  "categoryArchived": "Category archived.",
+  "categoryDeleted": "Category deleted.",
+  "categoryMerged": "Merged into {into}.",
+  "@categoryMerged": {
+    "placeholders": {
+      "into": { "type": "String" }
+    }
+  },
+  "categoriesReorderFailed": "Perch couldn't save that order. Try again.",
+
+  "valOnboardingRequired": "Run onboarding before using accounts.",
+  "valSettingsNotFound": "Settings not found; complete setup first.",
+  "valMissingExchangeRate": "No exchange rate set for {currency}. Add one in Settings first.",
+  "@valMissingExchangeRate": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "valUnsupportedCurrency": "Unsupported currency \"{code}\".",
+  "@valUnsupportedCurrency": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "valDisplayNameRequired": "Display name must not be empty.",
+  "valRateMustBePositive": "The rate must be greater than zero.",
+  "valAccountNotFound": "Account not found.",
+  "valCategoryNotFound": "Category not found.",
+  "valCategoryInUse": "This category has entries or recurring rules. Archive or merge it instead.",
+  "valCategoryMergeIntoSelf": "Pick a different category to merge into.",
+  "valCategoryMergeAcrossKinds": "Categories merge only with others of the same kind.",
+  "valCategoryDuplicate": "You already have a category called {name}.",
+  "@valCategoryDuplicate": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "valCategoryNotIncome": "\"{name}\" is not an income category.",
+  "@valCategoryNotIncome": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "valCategoryNotExpense": "\"{name}\" is not an expense category.",
+  "@valCategoryNotExpense": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "valInvalidMonth": "Month must be between 1 and 12.",
+  "valAmountMustBePositive": "Amount must be greater than zero.",
+  "valTransferNoCategory": "Transfers do not take a category.",
+  "valTransferDestinationRequired": "Pick the account to transfer into.",
+  "valTransferSameAccount": "A transfer needs two different accounts.",
+  "valCrossCurrencyAmountRequired": "This transfer crosses currencies ({from} → {to}); enter the amount received in {to}.",
+  "@valCrossCurrencyAmountRequired": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "valDestinationOnlyForTransfers": "Only transfers use a destination account.",
+  "valProjectNotFound": "Project not found.",
+  "valEntryNotFound": "Entry not found.",
+  "valBudgetAmountMustBePositive": "A budget needs an amount above zero.",
+  "valBudgetExpenseCategoriesOnly": "Budgets apply to expense categories only.",
+  "valContributionNotFound": "Contribution not found.",
+  "valPlanNotFound": "Plan not found.",
+  "valRecurringNotDueYet": "This one isn't due yet.",
+  "valRecurringDescriptionRequired": "Give the rule a description.",
+  "valRecurringTransfersUnsupported": "Recurring transfers are not supported yet.",
+  "valForeignPriceIncomplete": "A foreign price needs both an amount and a currency.",
+  "valForeignPriceRequiresManualConfirm": "Rules with a foreign price need manual confirmation, since the charge isn't known until the day it's billed.",
+  "valForeignPriceSameCurrency": "The foreign price must be in a different currency than the account's ({currency}).",
+  "@valForeignPriceSameCurrency": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "valRecurringRuleNotFound": "Recurring rule not found."
+}

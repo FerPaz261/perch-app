@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class TransactionFormState extends Equatable {
   const TransactionFormState();
 
@@ -18,12 +20,12 @@ final class TransactionFormLoading extends TransactionFormState {
 }
 
 final class TransactionFormLoadError extends TransactionFormState {
-  const TransactionFormLoadError(this.message);
+  const TransactionFormLoadError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 /// The sheet has what it needs: live accounts to pick from and categories
@@ -34,7 +36,7 @@ final class TransactionFormReady extends TransactionFormState {
     required this.categories,
     required this.recentCategoryIds,
     this.submitting = false,
-    this.errorMessage,
+    this.error,
   });
 
   final List<AccountWithBalance> accounts;
@@ -42,8 +44,8 @@ final class TransactionFormReady extends TransactionFormState {
   final List<UuidValue> recentCategoryIds;
   final bool submitting;
 
-  /// Validation/server message shown inline in the sheet.
-  final String? errorMessage;
+  /// Validation/server failure shown inline in the sheet.
+  final Failure? error;
 
   /// Categories of [kind], most recently used first, then manual order.
   List<Category> categoriesFor(CategoryKind kind) {
@@ -65,14 +67,14 @@ final class TransactionFormReady extends TransactionFormState {
 
   TransactionFormReady copyWith({
     bool? submitting,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) => TransactionFormReady(
     accounts: accounts,
     categories: categories,
     recentCategoryIds: recentCategoryIds,
     submitting: submitting ?? this.submitting,
-    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    error: clearError ? null : (error ?? this.error),
   );
 
   @override
@@ -81,7 +83,7 @@ final class TransactionFormReady extends TransactionFormState {
     categories,
     recentCategoryIds,
     submitting,
-    errorMessage,
+    error,
   ];
 }
 

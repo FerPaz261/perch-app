@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perch_client/perch_client.dart' show UuidValue;
 import 'package:perch_flutter/core/errors/failures.dart';
-import 'package:perch_flutter/core/strings/app_strings.dart';
 import 'package:perch_flutter/features/auth/domain/auth_repository.dart';
 import 'package:perch_flutter/features/auth/presentation/cubit/email_code_cubit.dart';
 import 'package:perch_flutter/features/auth/presentation/cubit/log_in_cubit.dart';
@@ -52,8 +51,8 @@ void main() {
       final auth = _FakeAuth();
       final cubit = LogInCubit(auth);
       expect(await cubit.logIn(email: 'nope', password: ''), isFalse);
-      expect(cubit.state.emailError, AppStrings.authEmailInvalid);
-      expect(cubit.state.passwordError, AppStrings.authPasswordMissing);
+      expect(cubit.state.emailError, AuthErrorCode.emailInvalid);
+      expect(cubit.state.passwordError, AuthErrorCode.passwordMissing);
       expect(auth.calls, isEmpty);
     });
 
@@ -61,22 +60,22 @@ void main() {
       final auth = _FakeAuth();
       final cubit = LogInCubit(auth);
       expect(
-        await cubit.logIn(email: '  fer@perch.app ', password: 'secret'),
+        await cubit.logIn(email: '  user@perch.app ', password: 'secret'),
         isTrue,
       );
-      expect(auth.calls, ['logIn fer@perch.app']);
+      expect(auth.calls, ['logIn user@perch.app']);
       expect(cubit.state, const LogInState());
     });
 
-    test("shows the server's message and stops being busy", () async {
-      final auth = _FakeAuth()
-        ..failNext = const ValidationFailure(AppStrings.authWrongCredentials);
+    test("shows the server's failure and stops being busy", () async {
+      const failure = AuthValidationFailure(AuthErrorCode.wrongCredentials);
+      final auth = _FakeAuth()..failNext = failure;
       final cubit = LogInCubit(auth);
       expect(
-        await cubit.logIn(email: 'fer@perch.app', password: 'x'),
+        await cubit.logIn(email: 'user@perch.app', password: 'x'),
         isFalse,
       );
-      expect(cubit.state.problem, AppStrings.authWrongCredentials);
+      expect(cubit.state.problem, failure);
       expect(cubit.state.busy, isFalse);
     });
   });
@@ -86,9 +85,9 @@ void main() {
       final auth = _FakeAuth();
       final cubit = EmailCodeCubit(auth, EmailCodeFlow.createAccount);
 
-      await cubit.sendCode(' fer@perch.app ');
+      await cubit.sendCode(' user@perch.app ');
       expect(cubit.state.step, EmailCodeStep.code);
-      expect(cubit.state.email, 'fer@perch.app');
+      expect(cubit.state.email, 'user@perch.app');
 
       await cubit.checkCode(' 123456 ');
       expect(cubit.state.step, EmailCodeStep.password);
@@ -96,42 +95,43 @@ void main() {
       await cubit.savePassword('long enough');
       expect(cubit.state.signedIn, isTrue);
       expect(auth.calls, [
-        'requestCode createAccount fer@perch.app',
+        'requestCode createAccount user@perch.app',
         'verifyCode createAccount 123456',
-        'setPassword createAccount token fer@perch.app',
+        'setPassword createAccount token user@perch.app',
       ]);
     });
 
     test('rejects a short password before calling the server', () async {
       final auth = _FakeAuth();
       final cubit = EmailCodeCubit(auth, EmailCodeFlow.resetPassword);
-      await cubit.sendCode('fer@perch.app');
+      await cubit.sendCode('user@perch.app');
       await cubit.checkCode('123456');
       auth.calls.clear();
 
       await cubit.savePassword('short');
-      expect(cubit.state.fieldError, AppStrings.authPasswordTooWeak);
+      expect(cubit.state.fieldError, AuthErrorCode.passwordTooWeak);
       await cubit.savePassword(' padded password ');
-      expect(cubit.state.fieldError, AppStrings.authPasswordTooWeak);
+      expect(cubit.state.fieldError, AuthErrorCode.passwordTooWeak);
       expect(auth.calls, isEmpty);
     });
 
     test('a wrong code keeps the step and shows why', () async {
+      const failure = AuthValidationFailure(AuthErrorCode.codeWrong);
       final auth = _FakeAuth();
       final cubit = EmailCodeCubit(auth, EmailCodeFlow.resetPassword);
-      await cubit.sendCode('fer@perch.app');
-      auth.failNext = const ValidationFailure(AppStrings.authCodeWrong);
+      await cubit.sendCode('user@perch.app');
+      auth.failNext = failure;
 
       await cubit.checkCode('000000');
       expect(cubit.state.step, EmailCodeStep.code);
-      expect(cubit.state.problem, AppStrings.authCodeWrong);
+      expect(cubit.state.problem, failure);
       expect(cubit.state.busy, isFalse);
     });
 
     test('back steps back, and refuses on the first step', () async {
       final cubit = EmailCodeCubit(_FakeAuth(), EmailCodeFlow.createAccount);
       expect(cubit.back(), isFalse);
-      await cubit.sendCode('fer@perch.app');
+      await cubit.sendCode('user@perch.app');
       expect(cubit.back(), isTrue);
       expect(cubit.state.step, EmailCodeStep.email);
     });
@@ -139,10 +139,10 @@ void main() {
     test('sending a new code is counted for the screen to confirm', () async {
       final auth = _FakeAuth();
       final cubit = EmailCodeCubit(auth, EmailCodeFlow.createAccount);
-      await cubit.sendCode('fer@perch.app');
+      await cubit.sendCode('user@perch.app');
       await cubit.sendNewCode();
       expect(cubit.state.codesResent, 1);
-      expect(auth.calls.last, 'requestCode createAccount fer@perch.app');
+      expect(auth.calls.last, 'requestCode createAccount user@perch.app');
     });
   });
 }

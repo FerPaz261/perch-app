@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/dates.dart';
@@ -79,7 +79,12 @@ class _AccountFormViewState extends State<_AccountFormView> {
     _balanceController.text = existing == null
         ? '0.00'
         : (existing.openingBalanceMinor / 100).toStringAsFixed(2);
-    _dateController.text = Dates.shortDate(_openingDate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _dateController.text = Dates.shortDate(context, _openingDate);
   }
 
   @override
@@ -114,10 +119,10 @@ class _AccountFormViewState extends State<_AccountFormView> {
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 1, now.month, now.day),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _openingDate = picked;
-        _dateController.text = Dates.shortDate(picked);
+        _dateController.text = Dates.shortDate(context, picked);
       });
     }
   }
@@ -158,15 +163,16 @@ class _AccountFormViewState extends State<_AccountFormView> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(AppStrings.deleteAccountTitle),
-        content: const Text(AppStrings.deleteAccountMessage),
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -174,7 +180,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(AppStrings.deleteAccountAction),
+            child: Text(l10n.deleteAccountAction),
           ),
         ],
       ),
@@ -186,6 +192,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -194,16 +201,12 @@ class _AccountFormViewState extends State<_AccountFormView> {
         if (state is AccountFormSaved) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(
-            const SnackBar(content: Text(AppStrings.accountSaved)),
-          );
+          ).showSnackBar(SnackBar(content: Text(l10n.accountSaved)));
           Navigator.of(context).pop(true);
         } else if (state is AccountFormDeleted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(
-            const SnackBar(content: Text(AppStrings.accountDeleted)),
-          );
+          ).showSnackBar(SnackBar(content: Text(l10n.accountDeleted)));
           Navigator.of(context).pop(true);
         }
       },
@@ -211,9 +214,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
         appBar: AppBar(
           bottom: const ScrollHairline(),
           title: Text(
-            _isEditing
-                ? AppStrings.editAccountTitle
-                : AppStrings.newAccountTitle,
+            _isEditing ? l10n.editAccountTitle : l10n.newAccountTitle,
           ),
         ),
         body: SafeArea(
@@ -232,21 +233,18 @@ class _AccountFormViewState extends State<_AccountFormView> {
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.accountNameLabel,
-                          hintText: AppStrings.accountNameHint,
+                        decoration: InputDecoration(
+                          labelText: l10n.accountNameLabel,
+                          hintText: l10n.accountNameHint,
                         ),
                         errorBuilder: FieldError.builder,
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
-                            ? AppStrings.accountNameRequired
+                            ? l10n.accountNameRequired
                             : null,
                       ),
                       const SizedBox(height: PerchSpace.xl),
-                      Text(
-                        AppStrings.accountTypeLabel,
-                        style: textTheme.labelLarge,
-                      ),
+                      Text(l10n.accountTypeLabel, style: textTheme.labelLarge),
                       const SizedBox(height: PerchSpace.sm),
                       // Four types wrap cleanly as icon chips on narrow phones.
                       Wrap(
@@ -256,7 +254,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                           for (final type in AccountType.values)
                             PerchChoiceChip(
                               icon: AppIcons.of(_defaultIconFor(type)),
-                              label: Text(accountTypeLabel(type)),
+                              label: Text(accountTypeLabel(l10n, type)),
                               selected: _type == type,
                               onSelected: (_) => _onTypeChanged(type),
                             ),
@@ -264,21 +262,21 @@ class _AccountFormViewState extends State<_AccountFormView> {
                       ),
                       const SizedBox(height: PerchSpace.xl),
                       Text(
-                        AppStrings.accountCurrencyLabel,
+                        l10n.accountCurrencyLabel,
                         style: textTheme.labelLarge,
                       ),
                       const SizedBox(height: PerchSpace.sm),
                       SegmentedButton<String>(
                         // Selection reads from the fill; a check would squeeze labels.
                         showSelectedIcon: false,
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: 'HNL',
-                            label: Text(AppStrings.currencyHnlLabel),
+                            label: Text(l10n.currencyHnlLabel),
                           ),
                           ButtonSegment(
                             value: 'USD',
-                            label: Text(AppStrings.currencyUsdLabel),
+                            label: Text(l10n.currencyUsdLabel),
                           ),
                         ],
                         selected: {_currency},
@@ -290,7 +288,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                       if (_isEditing) ...[
                         const SizedBox(height: PerchSpace.xs),
                         Text(
-                          AppStrings.accountCurrencyLocked,
+                          l10n.accountCurrencyLocked,
                           style: textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -304,31 +302,28 @@ class _AccountFormViewState extends State<_AccountFormView> {
                           signed: true,
                         ),
                         decoration: InputDecoration(
-                          labelText: AppStrings.openingBalanceLabel,
+                          labelText: l10n.openingBalanceLabel,
                           prefixText: '${Money.symbol(_currency)} ',
-                          helperText: AppStrings.openingBalanceHelp,
+                          helperText: l10n.openingBalanceHelp,
                           helperMaxLines: 2,
                         ),
                         errorBuilder: FieldError.builder,
                         validator: (value) => Money.parse(value ?? '') == null
-                            ? AppStrings.openingBalanceInvalid
+                            ? l10n.openingBalanceInvalid
                             : null,
                       ),
                       const SizedBox(height: PerchSpace.xl),
                       TextFormField(
                         controller: _dateController,
                         readOnly: true,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.openingDateLabel,
-                          suffixIcon: Icon(Icons.calendar_today_outlined),
+                        decoration: InputDecoration(
+                          labelText: l10n.openingDateLabel,
+                          suffixIcon: const Icon(Icons.calendar_today_outlined),
                         ),
                         onTap: _pickDate,
                       ),
                       const SizedBox(height: PerchSpace.xl),
-                      Text(
-                        AppStrings.accountIconLabel,
-                        style: textTheme.labelLarge,
-                      ),
+                      Text(l10n.accountIconLabel, style: textTheme.labelLarge),
                       const SizedBox(height: PerchSpace.sm),
                       Wrap(
                         spacing: 8,
@@ -346,10 +341,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                         ],
                       ),
                       const SizedBox(height: PerchSpace.xl),
-                      Text(
-                        AppStrings.accountColorLabel,
-                        style: textTheme.labelLarge,
-                      ),
+                      Text(l10n.accountColorLabel, style: textTheme.labelLarge),
                       const SizedBox(height: PerchSpace.sm),
                       Wrap(
                         spacing: 8,
@@ -372,11 +364,11 @@ class _AccountFormViewState extends State<_AccountFormView> {
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            AppStrings.archivedLabel,
+                            l10n.archivedLabel,
                             style: textTheme.bodyLarge,
                           ),
                           subtitle: Text(
-                            AppStrings.archiveHelp,
+                            l10n.archiveHelp,
                             style: textTheme.bodySmall,
                           ),
                           value: _archived,
@@ -394,7 +386,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                             padding: const EdgeInsets.only(
                               bottom: PerchSpace.lg,
                             ),
-                            child: FormProblem(state.message),
+                            child: FormProblem(state.failure.localize(l10n)),
                           );
                         },
                       ),
@@ -404,7 +396,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                           return PrimaryButton(
                             expand: true,
                             onPressed: submitting ? null : _submit,
-                            child: const Text(AppStrings.saveAccount),
+                            child: Text(l10n.saveAccount),
                           );
                         },
                       ),
@@ -415,7 +407,7 @@ class _AccountFormViewState extends State<_AccountFormView> {
                             foregroundColor: colors.error,
                           ),
                           onPressed: _confirmDelete,
-                          child: const Text(AppStrings.deleteAccountAction),
+                          child: Text(l10n.deleteAccountAction),
                         ),
                       ],
                     ],

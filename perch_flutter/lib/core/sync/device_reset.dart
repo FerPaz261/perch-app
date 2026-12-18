@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../errors/failures.dart';
+import '../l10n/l10n.dart';
 import '../local/export_backup.dart';
 import '../local/local_store.dart';
 import '../session/session_mode_cubit.dart';
-import '../strings/app_strings.dart';
 import 'sync_service.dart';
 
 /// Wipes every row from this device's local store and drops the session
@@ -23,6 +23,7 @@ Future<void> resetLocalDevice(
   BuildContext context, {
   required bool exportFirst,
 }) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final store = context.read<LocalStore>();
 
@@ -30,13 +31,11 @@ Future<void> resetLocalDevice(
     try {
       final exported = await exportBackupToFile(store);
       if (exported) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text(AppStrings.exportDone)),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
       }
     } catch (e) {
       final failure = e is Failure ? e : failureFrom(e);
-      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      messenger.showSnackBar(SnackBar(content: Text(failure.localize(l10n))));
     }
   }
 

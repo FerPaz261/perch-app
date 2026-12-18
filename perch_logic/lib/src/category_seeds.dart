@@ -11,8 +11,7 @@ class CategorySeed {
   final SeedKind kind;
 }
 
-/// Starter categories created on first-run bootstrap — the same list whether
-/// onboarding runs against the server or the guest-mode local store.
+/// Starter categories created on first-run bootstrap in English.
 const defaultCategorySeeds = [
   CategorySeed('Groceries', 'groceries', SeedKind.expense),
   CategorySeed('Eating Out', 'restaurant', SeedKind.expense),
@@ -30,6 +29,36 @@ const defaultCategorySeeds = [
   CategorySeed('Gifts', 'gifts', SeedKind.income),
   CategorySeed('Other Income', 'other', SeedKind.income),
 ];
+
+/// Starter categories created on first-run bootstrap in Spanish.
+const spanishCategorySeeds = [
+  CategorySeed('Supermercado', 'groceries', SeedKind.expense),
+  CategorySeed('Comer fuera', 'restaurant', SeedKind.expense),
+  CategorySeed('Transporte', 'transport', SeedKind.expense),
+  CategorySeed('Hogar y alquiler', 'home', SeedKind.expense),
+  CategorySeed('Servicios', 'utilities', SeedKind.expense),
+  CategorySeed('Salud', 'health', SeedKind.expense),
+  CategorySeed('Entretenimiento', 'entertainment', SeedKind.expense),
+  CategorySeed('Compras', 'shopping', SeedKind.expense),
+  CategorySeed('Educación', 'education', SeedKind.expense),
+  CategorySeed('Familia y regalos', 'gifts', SeedKind.expense),
+  CategorySeed('Otros', 'other', SeedKind.expense),
+  CategorySeed('Salario', 'salary', SeedKind.income),
+  CategorySeed('Freelance', 'freelance', SeedKind.income),
+  CategorySeed('Regalos', 'gifts', SeedKind.income),
+  CategorySeed('Otros ingresos', 'other', SeedKind.income),
+];
+
+/// Returns starter categories matched to [languageCode] (e.g. `'es'` or
+/// `'es-HN'`), falling back to [defaultCategorySeeds] for any other locale.
+List<CategorySeed> defaultCategorySeedsFor(String? languageCode) {
+  final primary = languageCode
+      ?.trim()
+      .toLowerCase()
+      .split(RegExp('[-_]'))
+      .first;
+  return primary == 'es' ? spanishCategorySeeds : defaultCategorySeeds;
+}
 
 /// Default USD<->HNL seed rate used at bootstrap; editable in Settings.
 const defaultUsdToHnlRate = 26.0;

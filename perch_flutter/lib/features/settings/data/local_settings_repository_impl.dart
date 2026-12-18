@@ -34,6 +34,7 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
   Future<UserSettings> bootstrap({
     required String displayName,
     required String baseCurrency,
+    String languageCode = 'en',
   }) async {
     try {
       final existing = await UserSettings.db.findFirstRow(
@@ -45,7 +46,10 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
       final currency = _validCurrency(baseCurrency);
       final name = displayName.trim();
       if (name.isEmpty) {
-        throw PerchException(message: 'Display name must not be empty.');
+        throw PerchException(
+          message: 'Display name must not be empty.',
+          code: logic.PerchErrorCode.displayNameRequired.name,
+        );
       }
 
       return await _store.session.db.transaction((transaction) async {
@@ -66,10 +70,11 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
           transaction: transaction,
         );
         if (existingCategories == 0) {
+          final seeds = logic.defaultCategorySeedsFor(languageCode);
           final seeded = await Category.db.insert(
             _store.session,
             [
-              for (final (i, seed) in logic.defaultCategorySeeds.indexed)
+              for (final (i, seed) in seeds.indexed)
                 Category(
                   name: seed.name,
                   iconId: seed.iconId,
@@ -126,11 +131,15 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
       if (settings == null) {
         throw PerchException(
           message: 'Settings not found; run bootstrap first.',
+          code: logic.PerchErrorCode.settingsNotFound.name,
         );
       }
       final name = displayName.trim();
       if (name.isEmpty) {
-        throw PerchException(message: 'Display name must not be empty.');
+        throw PerchException(
+          message: 'Display name must not be empty.',
+          code: logic.PerchErrorCode.displayNameRequired.name,
+        );
       }
       return await _store.session.db.transaction((transaction) async {
         final updated = await UserSettings.db.updateRow(
@@ -174,7 +183,10 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
   }) async {
     try {
       if (rate <= 0) {
-        throw PerchException(message: 'The rate must be greater than zero.');
+        throw PerchException(
+          message: 'The rate must be greater than zero.',
+          code: logic.PerchErrorCode.rateMustBePositive.name,
+        );
       }
       final quote = _validCurrency(quoteCurrency);
       final existing = await ExchangeRate.db.findFirstRow(
@@ -207,7 +219,11 @@ class LocalSettingsRepositoryImpl implements SettingsRepository {
   String _validCurrency(String code) {
     final normalized = logic.normalizeSupportedCurrency(code);
     if (normalized == null) {
-      throw PerchException(message: logic.unsupportedCurrencyMessage(code));
+      throw PerchException(
+        message: logic.unsupportedCurrencyMessage(code),
+        code: logic.PerchErrorCode.unsupportedCurrency.name,
+        args: [code],
+      );
     }
     return normalized;
   }

@@ -31,7 +31,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
   }) async {
     try {
       if (month < 1 || month > 12) {
-        throw PerchException(message: 'Month must be between 1 and 12.');
+        throw PerchException(
+          message: 'Month must be between 1 and 12.',
+          code: logic.PerchErrorCode.invalidMonth.name,
+        );
       }
       final start = DateTime.utc(year, month);
       final end = DateTime.utc(year, month + 1);
@@ -238,20 +241,30 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
     required UuidValue? projectId,
   }) async {
     if (amountMinor <= 0) {
-      throw PerchException(message: 'Amount must be greater than zero.');
+      throw PerchException(
+        message: 'Amount must be greater than zero.',
+        code: logic.PerchErrorCode.amountMustBePositive.name,
+      );
     }
     final account = await _liveAccount(accountId);
 
     if (type == TransactionType.transfer) {
       if (categoryId != null) {
-        throw PerchException(message: 'Transfers do not take a category.');
+        throw PerchException(
+          message: 'Transfers do not take a category.',
+          code: logic.PerchErrorCode.transferNoCategory.name,
+        );
       }
       if (counterAccountId == null) {
-        throw PerchException(message: 'Pick the account to transfer into.');
+        throw PerchException(
+          message: 'Pick the account to transfer into.',
+          code: logic.PerchErrorCode.transferDestinationRequired.name,
+        );
       }
       if (counterAccountId == accountId) {
         throw PerchException(
           message: 'A transfer needs two different accounts.',
+          code: logic.PerchErrorCode.transferSameAccount.name,
         );
       }
       final counter = await _liveAccount(counterAccountId);
@@ -265,6 +278,8 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
               'This transfer crosses currencies (${account.currency} -> '
               '${counter.currency}); enter the amount received in '
               '${counter.currency}.',
+          code: logic.PerchErrorCode.crossCurrencyAmountRequired.name,
+          args: [account.currency, counter.currency],
         );
       }
       return _asValidated(account, counterAmountMinor);
@@ -274,6 +289,7 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
     if (counterAccountId != null || counterAmountMinor != null) {
       throw PerchException(
         message: 'Only transfers use a destination account.',
+        code: logic.PerchErrorCode.destinationOnlyForTransfers.name,
       );
     }
     if (categoryId != null) {
@@ -282,7 +298,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
         where: (t) => t.id.equals(categoryId) & t.deletedAt.equals(null),
       );
       if (category == null) {
-        throw PerchException(message: 'Category not found.');
+        throw PerchException(
+          message: 'Category not found.',
+          code: logic.PerchErrorCode.categoryNotFound.name,
+        );
       }
       final expectedKind = type == TransactionType.income
           ? CategoryKind.income
@@ -292,6 +311,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
           message:
               '"${category.name}" is not a ${expectedKind.name} '
               'category.',
+          code: expectedKind == CategoryKind.income
+              ? logic.PerchErrorCode.categoryNotIncome.name
+              : logic.PerchErrorCode.categoryNotExpense.name,
+          args: [category.name],
         );
       }
     }
@@ -301,7 +324,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
         where: (t) => t.id.equals(projectId) & t.deletedAt.equals(null),
       );
       if (project == null) {
-        throw PerchException(message: 'Project not found.');
+        throw PerchException(
+          message: 'Project not found.',
+          code: logic.PerchErrorCode.projectNotFound.name,
+        );
       }
     }
     return _asValidated(account, null);
@@ -313,7 +339,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (account == null) {
-      throw PerchException(message: 'Account not found.');
+      throw PerchException(
+        message: 'Account not found.',
+        code: logic.PerchErrorCode.accountNotFound.name,
+      );
     }
     return account;
   }
@@ -324,7 +353,10 @@ class LocalTransactionRepositoryImpl implements TransactionRepository {
       where: (t) => t.id.equals(id) & t.deletedAt.equals(null),
     );
     if (transaction == null) {
-      throw PerchException(message: 'Entry not found.');
+      throw PerchException(
+        message: 'Entry not found.',
+        code: logic.PerchErrorCode.entryNotFound.name,
+      );
     }
     return transaction;
   }

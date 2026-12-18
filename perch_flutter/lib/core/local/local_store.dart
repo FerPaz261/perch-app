@@ -73,7 +73,10 @@ class LocalStore {
       where: (t) => t.deletedAt.equals(null),
     );
     if (settings == null) {
-      throw PerchException(message: 'Run onboarding before using accounts.');
+      throw PerchException(
+        message: 'Run onboarding before using accounts.',
+        code: logic.PerchErrorCode.onboardingRequired.name,
+      );
     }
     final rates = await ExchangeRate.db.find(
       session,
@@ -91,7 +94,11 @@ class LocalStore {
     try {
       return fn();
     } on logic.MissingRateException catch (e) {
-      throw PerchException(message: logic.missingRateMessage(e.currency));
+      throw PerchException(
+        message: logic.missingRateMessage(e.currency),
+        code: logic.PerchErrorCode.missingExchangeRate.name,
+        args: [e.currency],
+      );
     }
   }
 

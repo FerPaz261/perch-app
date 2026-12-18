@@ -7,7 +7,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -99,30 +99,31 @@ class _TransactionFormState extends State<_TransactionForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return BlocConsumer<TransactionFormCubit, TransactionFormState>(
       listener: (context, state) {
         if (state is TransactionFormSaved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.entrySaved)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.entrySaved)));
           Navigator.of(context).pop(true);
         } else if (state is TransactionFormDeleted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.entryDeleted)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.entryDeleted)));
           Navigator.of(context).pop(true);
         }
       },
       builder: (context, state) => switch (state) {
         TransactionFormLoading() => const FormSkeleton(),
-        TransactionFormLoadError(:final message) => SingleChildScrollView(
+        TransactionFormLoadError(:final failure) => SingleChildScrollView(
           child: EmptyState(
             icon: Icons.cloud_off_outlined,
-            title: AppStrings.bootstrapErrorTitle,
-            message: message,
+            title: l10n.bootstrapErrorTitle,
+            message: failure.localize(l10n),
             action: OutlinedButton(
               onPressed: context.read<TransactionFormCubit>().load,
-              child: const Text(AppStrings.retry),
+              child: Text(l10n.retry),
             ),
           ),
         ),
@@ -130,12 +131,12 @@ class _TransactionFormState extends State<_TransactionForm> {
           SingleChildScrollView(
             child: EmptyState(
               art: PerchArt.emptyNest,
-              title: AppStrings.needAccountTitle,
-              message: AppStrings.needAccountMessage,
+              title: l10n.needAccountTitle,
+              message: l10n.needAccountMessage,
               action: FilledButton.icon(
                 onPressed: () => _createFirstAccount(context),
                 icon: const Icon(Icons.add),
-                label: const Text(AppStrings.addAccount),
+                label: Text(l10n.addAccount),
               ),
             ),
           ),
@@ -172,6 +173,7 @@ class _TransactionFormState extends State<_TransactionForm> {
   }
 
   Widget _form(BuildContext context, TransactionFormReady ready) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -211,26 +213,26 @@ class _TransactionFormState extends State<_TransactionForm> {
             children: [
               Text(
                 widget.existing == null
-                    ? AppStrings.newEntryTitle
-                    : AppStrings.editEntryTitle,
+                    ? l10n.newEntryTitle
+                    : l10n.editEntryTitle,
                 style: text.titleMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: PerchSpace.md),
               SegmentedButton<TransactionType>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: TransactionType.expense,
-                    label: Text(AppStrings.typeExpense),
+                    label: Text(l10n.typeExpense),
                   ),
                   ButtonSegment(
                     value: TransactionType.income,
-                    label: Text(AppStrings.typeIncome),
+                    label: Text(l10n.typeIncome),
                   ),
                   ButtonSegment(
                     value: TransactionType.transfer,
-                    label: Text(AppStrings.typeTransfer),
+                    label: Text(l10n.typeTransfer),
                   ),
                 ],
                 selected: {_type},
@@ -268,9 +270,7 @@ class _TransactionFormState extends State<_TransactionForm> {
               ),
               const SizedBox(height: PerchSpace.xl),
               _chipSection(
-                label: isTransfer
-                    ? AppStrings.fromAccountLabel
-                    : AppStrings.accountLabel,
+                label: isTransfer ? l10n.fromAccountLabel : l10n.accountLabel,
                 children: [
                   for (final a in accounts)
                     PerchChoiceChip(
@@ -300,7 +300,7 @@ class _TransactionFormState extends State<_TransactionForm> {
                       const SizedBox(width: PerchSpace.sm),
                       Expanded(
                         child: Text(
-                          AppStrings.transferNeedsTwoAccounts,
+                          l10n.transferNeedsTwoAccounts,
                           style: text.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -310,7 +310,7 @@ class _TransactionFormState extends State<_TransactionForm> {
                   )
                 else
                   _chipSection(
-                    label: AppStrings.toAccountLabel,
+                    label: l10n.toAccountLabel,
                     children: [
                       for (final a in counterOptions)
                         PerchChoiceChip(
@@ -331,12 +331,10 @@ class _TransactionFormState extends State<_TransactionForm> {
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: AppStrings.receivedInLabel(
-                        counter.account.currency,
-                      ),
+                      labelText: l10n.receivedInLabel(counter.account.currency),
                       prefixText: '${Money.symbol(counter.account.currency)} ',
                       error: FieldError.of(_receivedError),
-                      helperText: AppStrings.conversionRateNote(
+                      helperText: l10n.conversionRateNote(
                         account.account.currency,
                         counter.account.currency,
                       ),
@@ -347,7 +345,7 @@ class _TransactionFormState extends State<_TransactionForm> {
               ] else ...[
                 const SizedBox(height: PerchSpace.lg),
                 _chipSection(
-                  label: AppStrings.categoryLabel,
+                  label: l10n.categoryLabel,
                   children: [
                     for (final c in ready.categoriesFor(
                       _type == TransactionType.income
@@ -364,7 +362,7 @@ class _TransactionFormState extends State<_TransactionForm> {
                       ),
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 18),
-                      label: const Text(AppStrings.newCategoryChip),
+                      label: Text(l10n.newCategoryChip),
                       onPressed: ready.submitting
                           ? null
                           : () => _createCategory(context),
@@ -378,14 +376,14 @@ class _TransactionFormState extends State<_TransactionForm> {
               TextField(
                 controller: _note,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.noteLabel,
-                  hintText: AppStrings.noteHint,
+                decoration: InputDecoration(
+                  labelText: l10n.noteLabel,
+                  hintText: l10n.noteHint,
                 ),
               ),
-              if (ready.errorMessage != null) ...[
+              if (ready.error != null) ...[
                 const SizedBox(height: PerchSpace.lg),
-                FormProblem(ready.errorMessage!),
+                FormProblem(ready.error!.localize(l10n)),
               ],
               const SizedBox(height: PerchSpace.xl),
               PrimaryButton(
@@ -393,7 +391,7 @@ class _TransactionFormState extends State<_TransactionForm> {
                 onPressed: ready.submitting || transferBlocked
                     ? null
                     : () => _submit(context, ready, accountId, crossCurrency),
-                child: const Text(AppStrings.saveEntry),
+                child: Text(l10n.saveEntry),
               ),
               if (widget.existing != null) ...[
                 const SizedBox(height: PerchSpace.sm),
@@ -402,7 +400,7 @@ class _TransactionFormState extends State<_TransactionForm> {
                       ? null
                       : () => _confirmDelete(context),
                   style: TextButton.styleFrom(foregroundColor: scheme.error),
-                  child: const Text(AppStrings.delete),
+                  child: Text(l10n.delete),
                 ),
               ],
             ],
@@ -436,6 +434,7 @@ class _TransactionFormState extends State<_TransactionForm> {
   }
 
   Widget _dateSection(BuildContext context) {
+    final l10n = context.l10n;
     final todayLocal = DateTime.now();
     final today = DateTime.utc(
       todayLocal.year,
@@ -445,22 +444,22 @@ class _TransactionFormState extends State<_TransactionForm> {
     final yesterday = today.subtract(const Duration(days: 1));
     final isCustom = _date != today && _date != yesterday;
     return _chipSection(
-      label: AppStrings.dateLabel,
+      label: l10n.dateLabel,
       children: [
         ChoiceChip(
-          label: const Text(AppStrings.today),
+          label: Text(l10n.today),
           selected: _date == today,
           onSelected: (_) => setState(() => _date = today),
         ),
         ChoiceChip(
-          label: const Text(AppStrings.yesterday),
+          label: Text(l10n.yesterday),
           selected: _date == yesterday,
           onSelected: (_) => setState(() => _date = yesterday),
         ),
         PerchChoiceChip(
           icon: Icons.calendar_today_outlined,
           label: Text(
-            isCustom ? Dates.shortDate(_date) : AppStrings.pickDate,
+            isCustom ? Dates.shortDate(context, _date) : l10n.pickDate,
           ),
           selected: isCustom,
           onSelected: (_) => _pickDate(context),
@@ -489,15 +488,16 @@ class _TransactionFormState extends State<_TransactionForm> {
     UuidValue? accountId,
     bool crossCurrency,
   ) {
+    final l10n = context.l10n;
     final amountMinor = Money.parse(_amount.text);
     final receivedMinor = crossCurrency ? Money.parse(_received.text) : null;
     setState(() {
       _amountError = (amountMinor == null || amountMinor <= 0)
-          ? AppStrings.amountInvalid
+          ? l10n.amountInvalid
           : null;
       _receivedError =
           crossCurrency && (receivedMinor == null || receivedMinor <= 0)
-          ? AppStrings.receivedInvalid
+          ? l10n.receivedInvalid
           : null;
     });
     if (_amountError != null || _receivedError != null || accountId == null) {
@@ -519,17 +519,18 @@ class _TransactionFormState extends State<_TransactionForm> {
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = context.l10n;
     final cubit = context.read<TransactionFormCubit>();
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.deleteEntryTitle),
-        content: const Text(AppStrings.deleteEntryMessage),
+        title: Text(l10n.deleteEntryTitle),
+        content: Text(l10n.deleteEntryMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(AppStrings.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -537,7 +538,7 @@ class _TransactionFormState extends State<_TransactionForm> {
               backgroundColor: scheme.error,
               foregroundColor: scheme.onError,
             ),
-            child: const Text(AppStrings.deleteEntryAction),
+            child: Text(l10n.deleteEntryAction),
           ),
         ],
       ),
@@ -583,6 +584,7 @@ class _AmountFieldState extends State<_AmountField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final focused = _focus.hasFocus;
@@ -598,7 +600,7 @@ class _AmountFieldState extends State<_AmountField> {
       children: [
         ExcludeSemantics(
           child: Text(
-            AppStrings.amountLabel,
+            l10n.amountLabel,
             textAlign: TextAlign.center,
             style: text.labelLarge?.copyWith(
               color: focused ? scheme.onSurface : scheme.onSurfaceVariant,
@@ -627,7 +629,7 @@ class _AmountFieldState extends State<_AmountField> {
                   constraints: const BoxConstraints(minWidth: 48),
                   child: IntrinsicWidth(
                     child: Semantics(
-                      label: AppStrings.amountLabel,
+                      label: l10n.amountLabel,
                       child: TextField(
                         controller: widget.controller,
                         focusNode: _focus,
@@ -645,7 +647,7 @@ class _AmountFieldState extends State<_AmountField> {
                           errorBorder: none,
                           focusedErrorBorder: none,
                           disabledBorder: none,
-                          hintText: AppStrings.amountHint,
+                          hintText: l10n.amountHint,
                           // Lighter than real digits, so 0.00 never reads
                           // as an amount.
                           hintStyle: style?.copyWith(color: scheme.outline),

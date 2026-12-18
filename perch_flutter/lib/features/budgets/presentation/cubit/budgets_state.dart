@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class BudgetsState extends Equatable {
   const BudgetsState(this.year, this.month);
 
@@ -21,12 +23,12 @@ final class BudgetsLoading extends BudgetsState {
 }
 
 final class BudgetsError extends BudgetsState {
-  const BudgetsError(super.year, super.month, this.message);
+  const BudgetsError(super.year, super.month, this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, failure];
 }
 
 final class BudgetsLoaded extends BudgetsState {

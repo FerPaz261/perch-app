@@ -24,7 +24,10 @@ class LocalBudgetRepositoryImpl implements BudgetRepository {
   Future<List<BudgetStatus>> statusForMonth(int year, int month) async {
     try {
       if (month < 1 || month > 12) {
-        throw PerchException(message: 'Month must be between 1 and 12.');
+        throw PerchException(
+          message: 'Month must be between 1 and 12.',
+          code: logic.PerchErrorCode.invalidMonth.name,
+        );
       }
 
       final budgets = await Budget.db.find(
@@ -87,18 +90,25 @@ class LocalBudgetRepositoryImpl implements BudgetRepository {
   }) async {
     try {
       if (amountMinor <= 0) {
-        throw PerchException(message: 'A budget needs an amount above zero.');
+        throw PerchException(
+          message: 'A budget needs an amount above zero.',
+          code: logic.PerchErrorCode.budgetAmountMustBePositive.name,
+        );
       }
       final category = await Category.db.findFirstRow(
         _store.session,
         where: (t) => t.id.equals(categoryId) & t.deletedAt.equals(null),
       );
       if (category == null) {
-        throw PerchException(message: 'Category not found.');
+        throw PerchException(
+          message: 'Category not found.',
+          code: logic.PerchErrorCode.categoryNotFound.name,
+        );
       }
       if (category.kind != CategoryKind.expense) {
         throw PerchException(
           message: 'Budgets apply to expense categories only.',
+          code: logic.PerchErrorCode.budgetExpenseCategoriesOnly.name,
         );
       }
       final existing = await Budget.db.findFirstRow(

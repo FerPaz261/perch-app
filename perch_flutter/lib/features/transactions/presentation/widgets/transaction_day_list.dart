@@ -6,8 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/privacy/privacy_cubit.dart';
-import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/perch_ink.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -133,7 +133,7 @@ class _DayHeaderDelegate extends SliverPersistentHeaderDelegate {
               children: [
                 Expanded(
                   child: Text(
-                    Dates.dayHeader(group.day),
+                    Dates.dayHeader(context, group.day),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.labelLarge?.copyWith(
@@ -211,10 +211,11 @@ class TransactionTile extends StatelessWidget {
       ),
     };
 
+    final l10n = context.l10n;
     final typeLabel = switch (tx.type) {
-      TransactionType.income => AppStrings.typeIncome,
-      TransactionType.expense => AppStrings.typeExpense,
-      TransactionType.transfer => AppStrings.typeTransfer,
+      TransactionType.income => l10n.typeIncome,
+      TransactionType.expense => l10n.typeExpense,
+      TransactionType.transfer => l10n.typeTransfer,
     };
     final title = tx.note ?? category?.name ?? typeLabel;
     final subtitle = tx.type == TransactionType.transfer

@@ -6,6 +6,8 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
+import '../../../../core/errors/failures.dart';
+
 sealed class CategoriesState extends Equatable {
   const CategoriesState();
 
@@ -18,12 +20,12 @@ final class CategoriesLoading extends CategoriesState {
 }
 
 final class CategoriesError extends CategoriesState {
-  const CategoriesError(this.message);
+  const CategoriesError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 /// Live categories split by kind in manual order, archived ones apart.
@@ -32,7 +34,7 @@ final class CategoriesLoaded extends CategoriesState {
     required this.expense,
     required this.income,
     required this.archived,
-    this.problem,
+    this.reorderFailed = false,
   });
 
   factory CategoriesLoaded.from(List<Category> all) => CategoriesLoaded(
@@ -54,8 +56,8 @@ final class CategoriesLoaded extends CategoriesState {
   final List<Category> income;
   final List<Category> archived;
 
-  /// A non-blocking failure (a reorder that didn't stick), shown once.
-  final String? problem;
+  /// True when a reorder save failed and the list snapped back.
+  final bool reorderFailed;
 
   List<Category> ofKind(CategoryKind kind) =>
       kind == CategoryKind.expense ? expense : income;
@@ -73,5 +75,5 @@ final class CategoriesLoaded extends CategoriesState {
       );
 
   @override
-  List<Object?> get props => [expense, income, archived, problem];
+  List<Object?> get props => [expense, income, archived, reorderFailed];
 }

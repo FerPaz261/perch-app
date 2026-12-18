@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/local/local_store.dart';
 import '../../../core/session/session_mode_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/sync/device_reset.dart';
 import '../../../core/sync/sync_cubit.dart';
 import '../../../core/sync/sync_service.dart';
@@ -56,20 +56,21 @@ class RootGate extends StatelessWidget {
 /// token is now dead. There is no "cancel" — the account it belonged to no
 /// longer accepts it — so the only choice is whether to export first.
 Future<void> _handleAccountGone(BuildContext context) async {
+  final l10n = context.l10n;
   final exportFirst = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
-      title: const Text(AppStrings.accountGoneTitle),
-      content: const Text(AppStrings.accountGoneMessage),
+      title: Text(l10n.accountGoneTitle),
+      content: Text(l10n.accountGoneMessage),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text(AppStrings.accountGoneSkipExport),
+          child: Text(l10n.accountGoneSkipExport),
         ),
         FilledButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text(AppStrings.accountGoneExportFirst),
+          child: Text(l10n.accountGoneExportFirst),
         ),
       ],
     ),
@@ -148,14 +149,15 @@ class _SyncedLaunchState extends State<_SyncedLaunch> {
           return widget.child;
         }
         if (state is SyncFailed) {
+          final l10n = context.l10n;
           return Scaffold(
             body: EmptyState(
               icon: Icons.cloud_off_outlined,
-              title: AppStrings.bootstrapErrorTitle,
-              message: state.message,
+              title: l10n.bootstrapErrorTitle,
+              message: state.failure.localize(l10n),
               action: FilledButton(
                 onPressed: () => context.read<SyncCubit>().syncNow(),
-                child: const Text(AppStrings.retry),
+                child: Text(l10n.retry),
               ),
             ),
           );

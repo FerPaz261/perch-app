@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/local/data_transfer_service.dart';
 import '../../../core/local/export_backup.dart';
 import '../../../core/local/local_store.dart';
-import '../../../core/strings/app_strings.dart';
 
 /// Settings' "Export & import" block: save everything to a JSON file, or
 /// merge a Perch export back in. Import is additive — it never changes or
@@ -23,6 +23,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -50,14 +51,14 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       children: [
         tile(
           icon: Icons.file_download_outlined,
-          title: AppStrings.exportData,
-          hint: AppStrings.exportDataHint,
+          title: l10n.exportData,
+          hint: l10n.exportDataHint,
           onTap: _export,
         ),
         tile(
           icon: Icons.file_upload_outlined,
-          title: AppStrings.importData,
-          hint: AppStrings.importDataHint,
+          title: l10n.importData,
+          hint: l10n.importDataHint,
           onTap: _import,
         ),
       ],
@@ -68,25 +69,25 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       DataTransferService(context.read<LocalStore>());
 
   Future<void> _export() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final store = context.read<LocalStore>();
     setState(() => _busy = true);
     try {
       final exported = await exportBackupToFile(store);
       if (exported) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text(AppStrings.exportDone)),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
       }
     } catch (e) {
       final failure = e is Failure ? e : failureFrom(e);
-      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      messenger.showSnackBar(SnackBar(content: Text(failure.localize(l10n))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _import() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final service = _service;
     setState(() => _busy = true);
@@ -103,16 +104,16 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text(AppStrings.importConfirmTitle),
-          content: const Text(AppStrings.importConfirmMessage),
+          title: Text(l10n.importConfirmTitle),
+          content: Text(l10n.importConfirmMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(AppStrings.cancel),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(AppStrings.importAction),
+              child: Text(l10n.importAction),
             ),
           ],
         ),
@@ -122,14 +123,12 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       final result = await service.importJson(raw);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            AppStrings.importSummary(result.imported, result.skipped),
-          ),
+          content: Text(l10n.importSummary(result.imported, result.skipped)),
         ),
       );
     } catch (e) {
       final failure = e is Failure ? e : failureFrom(e);
-      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      messenger.showSnackBar(SnackBar(content: Text(failure.localize(l10n))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

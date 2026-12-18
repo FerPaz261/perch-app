@@ -9,7 +9,7 @@ import 'package:perch_client/perch_client.dart'
         CategoryRepository,
         ProjectRepository;
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/synced_refresh.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -49,35 +49,36 @@ class _CategoriesViewState extends State<_CategoriesView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.watch<CategoriesCubit>();
     final state = cubit.state;
 
     return BlocListener<CategoriesCubit, CategoriesState>(
-      listenWhen: (_, next) => next is CategoriesLoaded && next.problem != null,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text((state as CategoriesLoaded).problem!)),
+      listenWhen: (_, next) => next is CategoriesLoaded && next.reorderFailed,
+      listener: (context, _) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.categoriesReorderFailed)),
       ),
       child: Scaffold(
         appBar: AppBar(
           bottom: const ScrollHairline(),
-          title: const Text(AppStrings.categoriesTitle),
+          title: Text(l10n.categoriesTitle),
         ),
         floatingActionButton: state is CategoriesLoaded
             ? FloatingActionButton.extended(
                 onPressed: () => _open(context),
                 icon: const Icon(Icons.add),
-                label: const Text(AppStrings.addCategory),
+                label: Text(l10n.addCategory),
               )
             : null,
         body: switch (state) {
           CategoriesLoading() => const PageSkeleton(),
-          CategoriesError(:final message) => EmptyState(
+          CategoriesError(:final failure) => EmptyState(
             icon: Icons.cloud_off_outlined,
-            title: AppStrings.bootstrapErrorTitle,
-            message: message,
+            title: l10n.bootstrapErrorTitle,
+            message: failure.localize(l10n),
             action: OutlinedButton(
               onPressed: cubit.load,
-              child: const Text(AppStrings.retry),
+              child: Text(l10n.retry),
             ),
           ),
           final CategoriesLoaded loaded => RefreshIndicator(
@@ -90,6 +91,7 @@ class _CategoriesViewState extends State<_CategoriesView> {
   }
 
   Widget _list(BuildContext context, CategoriesLoaded loaded) {
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Center the list at its max width without boxing it.
@@ -112,8 +114,8 @@ class _CategoriesViewState extends State<_CategoriesView> {
                 SliverToBoxAdapter(
                   child: SectionHeader(
                     kind == CategoryKind.expense
-                        ? AppStrings.expenseCategories
-                        : AppStrings.incomeCategories,
+                        ? l10n.expenseCategories
+                        : l10n.incomeCategories,
                   ),
                 ),
               ),
@@ -123,11 +125,11 @@ class _CategoriesViewState extends State<_CategoriesView> {
               padded(
                 SliverToBoxAdapter(
                   child: SectionHeader(
-                    AppStrings.archivedCategories,
+                    l10n.archivedCategories,
                     quiet: true,
                     actionLabel: _showArchived
-                        ? AppStrings.hideArchived
-                        : AppStrings.showArchived,
+                        ? l10n.hideArchived
+                        : l10n.showArchived,
                     onAction: () =>
                         setState(() => _showArchived = !_showArchived),
                   ),
@@ -140,7 +142,7 @@ class _CategoriesViewState extends State<_CategoriesView> {
                       for (final c in loaded.archived)
                         _CategoryRow(
                           category: c,
-                          meta: AppStrings.categoryArchivedMeta,
+                          meta: l10n.categoryArchivedMeta,
                           onTap: () => _open(context, existing: c),
                         ),
                     ],
@@ -160,6 +162,7 @@ class _CategoriesViewState extends State<_CategoriesView> {
     CategoryKind kind,
     List<Category> categories,
   ) {
+    final l10n = context.l10n;
     if (categories.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
@@ -167,7 +170,7 @@ class _CategoriesViewState extends State<_CategoriesView> {
             horizontal: PerchSpace.marginOf(context),
           ),
           child: Text(
-            AppStrings.noCategoriesOfKind,
+            l10n.noCategoriesOfKind,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -194,7 +197,7 @@ class _CategoriesViewState extends State<_CategoriesView> {
             trailing: ReorderableDragStartListener(
               index: index,
               child: Tooltip(
-                message: AppStrings.reorderHandle,
+                message: l10n.reorderHandle,
                 child: Icon(
                   Icons.drag_handle,
                   color: scheme.onSurfaceVariant,

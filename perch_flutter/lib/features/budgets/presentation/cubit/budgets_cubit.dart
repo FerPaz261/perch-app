@@ -57,9 +57,9 @@ class BudgetsCubit extends Cubit<BudgetsState> {
 
   Future<void> refresh() => _fetch(state.year, state.month);
 
-  /// Saves the budget and refreshes; resolves to the user-facing error
-  /// message when it fails, null on success.
-  Future<String?> saveBudget({
+  /// Saves the budget and refreshes; resolves to the [Failure] when it fails,
+  /// null on success.
+  Future<Failure?> saveBudget({
     required UuidValue categoryId,
     required int amountMinor,
   }) async {
@@ -71,18 +71,18 @@ class BudgetsCubit extends Cubit<BudgetsState> {
       await _fetch(state.year, state.month);
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 
   /// Removes the budget; resolves like [saveBudget].
-  Future<String?> removeBudget(UuidValue categoryId) async {
+  Future<Failure?> removeBudget(UuidValue categoryId) async {
     try {
       await _budgets.deleteBudget(categoryId);
       await _fetch(state.year, state.month);
       return null;
     } on Failure catch (f) {
-      return f.message;
+      return f;
     }
   }
 
@@ -94,7 +94,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
       emit(BudgetsLoaded(year, month, statuses: statuses));
     } on Failure catch (f) {
       if (state.year == year && state.month == month) {
-        emit(BudgetsError(year, month, f.message));
+        emit(BudgetsError(year, month, f));
       }
     }
   }
